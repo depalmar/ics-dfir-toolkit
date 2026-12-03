@@ -214,3 +214,27 @@ columns under `-layout`. No quote on these hosts carried `read: summariser`.
 | hardening/siemens-s7 | controls[s7-account-lockout].sources[0].url, title | the "Configuring access levels (S7-1500)" page, which does not carry the sentence | "Overview of the CPU properties (S7-1500)" (V20), same page as above; the quote itself is unchanged | as above | Playwright |
 | check_quotes.py | norm | a word hyphenated at a line end ("rele-" newline "vance", as pdftotext prints the SIPROTEC 5 manual) was not matched to "relevance" | the hyphen and the break are joined, as the intra-word hyphen already was | - | - |
 | check_quotes.py | --saved DIR | - | checks quotes against saved page texts (`<sha1(url)>.txt`, url and fetch time in two header lines) instead of fetching; a Markdown copy's links, images, `<br>` and escapes are reduced to text first; results go under "Checked against a saved copy", never under "no longer on the page" | - | - |
+
+## Round 7 - 2026-12-03 (trust half: two withdrawn pages, SLMP, 7045, KEV ledger)
+
+Pages were re-read where the record said a quote could no longer be checked
+against its page, with the fetch method named per row. The Dragos landing page
+draws its timeline with script: a plain fetch of the HTML never contains it,
+which is why the sentence looked gone; a rendering fetch shows it verbatim. The
+Hitachi Energy publisher serves the 670 series 2.2 cybersecurity deployment
+guideline as Rev. W (138 pages); pages 1-40 were read under this project's
+per-document cap, which reached section 3.3 but not Section 6. Mitsubishi's
+Remote Password section sits past the same cap in every public document found,
+so ICS-PROTO-0020 stays as it was.
+
+| Record | Field | Was | Now | Source | Read |
+| --- | --- | --- | --- | --- | --- |
+| ICS-MAL-0015 | references[Dragos YIR].accessed, title; unverified; summary | unverified: true; summary said the page "no longer carries" the sentence | sentence verbatim in the page's "NEW - Year In Review Timeline" entry "PathWiper Destructive Malware Emerges / March 2025"; unverified removed, medium kept (Dragos is one reporter for the ELECTRUM link) | https://www.dragos.com/ot-cybersecurity-year-in-review | Firecrawl (rendered) |
+| ICS-0014 | artifacts[Fault / disturbance records].sources[Hitachi].url, title, accessed; confidence, unverified | Rev. Y link (publisher: "does not exist anymore"); medium, unverified | Rev. W link; quote verbatim in section 3.3 "FTP access with TLS, FTPACCS"; high restored (three vendor sources, all read) | https://publisher.hitachienergy.com/download?DocumentID=1MRK511399-UEN&...&DocumentRevisionId=W | Firecrawl (PDF parser, pages 1-40 of 138) |
+| ICS-0014 | integrity_features[Relion 670 security events]; artifacts[Relion 670 security events] | medium, unverified (Rev. Y) | unchanged: the three quotes belong to Section 6 (pages 97-102 of Rev. W), beyond the pages read; notes name the current revision and its Rev. T change "Added two new security events. Updated ACTIVLOG settings." | as above | - |
+| ICS-0014 | references, collection[PCM600/FTP].references, last_verified | Rev. Y only; 2026-11-08 | Rev. Y entry kept as the document read on 2026-11-08, Rev. W added; 2026-12-03 | as above | - |
+| ICS-PROTO-0020 | authentication.detail, notes | "none", unverified, section not read | unchanged; detail records the 2026-12-03 search (long PDFs only, hosts unreachable from the sandbox, snippets are leads) | - | - |
+| ICS-DS-0006 | events, gaps, sources | gaps: "Service installation (System 7045) is not yet listed" | System 7045 event added with the Security 4697 counterpart; four quotes from two Microsoft Learn pages (7045 table and example; Audit Security System Extension) | https://learn.microsoft.com/troubleshoot/windows-server/performance/troubleshoot-unexpected-reboots-system-event-logs ; https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-security-system-extension | microsoft_docs_fetch |
+| kev-watch | triaged[CVE-2018-4063].decision, date, basis | deferred (2026-11-08) | no-indicators (2026-12-03): KEV record, ICSA-19-122-03, the SWI-PSA-2019-003 page and CISA's 2025-12-12 catalog alert read; no primary source publishes indicators or an exploitation date; the bulletin PDF is behind a vendor sign-in | https://www.cisa.gov/news-events/ics-advisories/icsa-19-122-03 ; https://source.sierrawireless.com/resources/airlink/software_reference_docs/technical-bulletin/sierra-wireless-technical-bulletin---swi-psa-2019-003 | urllib; Firecrawl |
+| kev-watch | header comment | checked against catalog 2026.11.06 | re-checked against 2026.11.30 (1,810 entries) from the cisagov/kev-data copy; CISA's own feed URL moved to /sites/default/files/feeds/ | https://www.cisa.gov/known-exploited-vulnerabilities-catalog | urllib |
+| exploitation.yml | records | 4 (CVE-2018-4063 "not read") | 17: dated report for CVE-2014-0751 ("since at least January 2012", ICS-ALERT-14-281-01E); undated vendor reports for CVE-2014-4114 (MS14-060) and CVE-2022-42475 (FG-IR-22-398, plus AA24-038A); CVE-2018-4063 searched list rewritten from the pages read; ten more CVEs with `reports: []` and what was read (CISA ICSAs, AA22-103A) | see each record | urllib; microsoft_docs_fetch; Firecrawl |

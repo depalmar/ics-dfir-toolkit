@@ -70,6 +70,19 @@ def test_check_matches_reports_missing_and_rendered():
     assert "can become `read: direct`" in text
 
 
+def test_a_script_drawn_page_needs_a_rendered_check_while_its_host_stays_checkable():
+    page = b"<html><body><p>Only the shell of the page.</p></body></html>"
+    sources = [
+        {"file": "f", "record": "yir", "url": "https://www.dragos.com/ot-cybersecurity-year-in-review",
+         "quote": "PathWiper linked to ELECTRUM appeared in the wild.", "read": "direct"},
+        {"file": "f", "record": "blog", "url": "https://www.dragos.com/blog/some-post", "quote": "not on this page", "read": "direct"},
+    ]
+    res = {r["record"]: r for r in cq.check(sources, lambda u: page)}
+    assert res["yir"]["status"] == "rendered"     # listed page: the text may only exist once a browser runs it
+    assert res["blog"]["status"] == "missing"     # same host, plain page: a miss is a miss
+    assert cq.rendered_only("https://www.dragos.com/ot-cybersecurity-year-in-review/")  # trailing slash is the same page
+
+
 def test_report_groups_quotes_by_page_and_caps_each_page():
     rows = [{"file": "f", "record": f"r{i}", "url": "https://example.org/a", "quote": "q", "read": "direct",
              "status": "missing", "closest": 0.1} for i in range(12)]

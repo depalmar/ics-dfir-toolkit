@@ -30,8 +30,9 @@ Ordered by value. The knowledge base comes first because every later layer
 - **SLMP authentication:** Mitsubishi's SLMP manual lists a "Remote Password"
   (Lock/Unlock) section that may contradict ICS-PROTO-0020's
   `authentication: none`; read it and correct the record.
-- **AA23-335A indicators:** not parsed; CISA calls them outdated. Parse only
-  if a saved copy of the publisher file can be obtained without retyping.
+- ~~**AA23-335A indicators**~~ - parsed 2026-12-03 as ICS-IOC-0004 from CISA's
+  own STIX files and the original-version PDF (role `suspected`, the PDF's
+  Fidelity); CISA's withdrawal of them as outdated is quoted in the set.
 - **CISA STIX attribution objects:** AA26-097A's STIX links addresses to
   "HYDROKITTEN" and "CYBER AVENG3RS" while the advisory prose names no group
   (noted on ICS-TA-0019 and ICS-IOC-0001). Revisit if CISA's text changes.
@@ -111,9 +112,11 @@ Ordered by value. The knowledge base comes first because every later layer
   the protocol records they cite.
 - Windows data source: add System 7045 (service installation) once read from
   Microsoft documentation.
-4. **Indicator sets.** Parse CISA's STIX bundles (AA26-097A, AA23-335A,
-   AA25-343A) and vendor GitHub IOC files into `artifacts/intel/iocs/` in code,
-   keeping each publisher's role per value.
+4. **Indicator sets.** Parse CISA's STIX bundles and vendor GitHub IOC files
+   into `artifacts/intel/iocs/` in code, keeping each publisher's role per
+   value. Done: AA26-097A (ICS-IOC-0001), AA23-335A (ICS-IOC-0004), ESET
+   DynoWiper and Industroyer (ICS-IOC-0002/0003). AA25-343A publishes no
+   indicators (page and PDF checked 2026-12-03); revisit if CISA adds a file.
 
 ## Phase 2 - detections
 

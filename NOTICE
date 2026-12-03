@@ -9,8 +9,9 @@ reproduced for verification and attribution.
 Indicator sets ICS-IOC-0002 and ICS-IOC-0003 (artifacts/intel/iocs/) are parsed
 from ESET's github.com/eset/malware-ioc repository, Copyright (c) 2014-2018
 ESET spol. s r.o. All rights reserved, under the BSD 2-Clause licence, whose
-conditions and disclaimer each file carries in its header. Indicator set
-ICS-IOC-0001 is parsed from CISA's published STIX file, a US Government work.
+conditions and disclaimer each file carries in its header. Indicator sets
+ICS-IOC-0001 and ICS-IOC-0004 are parsed from CISA's published STIX files (and,
+for ICS-IOC-0004, the advisory's own PDF), US Government works.
 
 No third-party detection rules are vendored yet. Published rules are listed in
 the published_rules field of each malware record with their publisher's

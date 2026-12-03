@@ -2,7 +2,7 @@
 # Schema: ../schema/hardening.schema.json
 #
 # Vendor sources are Rockwell's public Trust Center advisories (SD1771, SD1672,
-# PN1550) and the Logix 5000 Controllers Security programming manual
+# PN1550, PN1633) and the Logix 5000 Controllers Security programming manual
 # (1756-PM016). Rockwell Knowledgebase articles those advisories link to
 # (494865 exposure-search advisory, 1085012 "Security Best Practices", BF7490
 # TCP/UDP port list) are marked "[login required]" and were not read; nothing
@@ -299,15 +299,33 @@ controls:
     priority: high
     why: >-
       Rockwell names these CVEs alongside its disconnect-and-harden notices and
-      asks customers to make sure mitigations are applied. CVE-2021-22681 and
-      CVE-2023-3595 are the ones most often tied to active threat activity.
+      asks customers to make sure mitigations are applied. Two of them carry a
+      threat statement from a primary source: CVE-2021-22681 is KEV-listed
+      (PN1550's KEV flag; triaged in artifacts/watch/kev-watch.yml), and for
+      CVE-2023-3595 Rockwell's own PN1633 says it "analyzed a novel exploit
+      capability attributed to Advance Persistent Threat (APT) actors" while
+      being "not aware of current exploitation leveraging this capability".
+      Those are Rockwell's words, not CISA's: ICSA-23-193-01 says "No known
+      public exploits specifically target these vulnerabilities." No source
+      read reports observed exploitation of CVE-2023-3595 or of the other four
+      CVEs.
     how: >-
       Rockwell gives no single procedure: each CVE's linked advisory (CISA ICSA
       number or Rockwell PN/SD) carries its own fixed versions or workarounds.
-      Logix-relevant entries in SD1672: CVE-2021-22681 (ICSA-21-056-03),
-      CVE-2022-1159 Studio 5000 Logix Designer (ICSA-22-090-07), CVE-2023-3595
-      select communication modules (ICSA-23-193-01), and FactoryTalk Services
-      Platform CVE-2023-46290, CVE-2024-21915 and CVE-2024-21917.
+      SD1672 lists the CVEs in a three-column table ("CVE No.", "Alert Code
+      (ICSA)", "Advisory Name and Link, URL") that prints the numbers without a
+      "CVE-" prefix and names each CISA advisory by product: 2021-22681 /
+      21-056-03 "Rockwell Automation Logix Controllers (Update A)"; 2022-1159 /
+      22-090-07 "Rockwell Automation Studio 5000 Logix Designer"; 2023-3595 /
+      23-193-01 "Rockwell Automation Select Communication Modules"; 2023-46290 /
+      23-299-06 "Rockwell Automation FactoryTalk Services Platform"; 2024-21915
+      / 24-046-16 and 2024-21917 / 24-030-06 "Rockwell Automation FactoryTalk
+      Service Platform". Its seventh row, 2024-21914 / 24-086-04 "Rockwell
+      Automation FactoryTalk View ME", is HMI software and is not carried here.
+      SD1771's table repeats CVE-2021-22681 (PN1550); its other rows are
+      Micro800 and ISaGRAF advisories. For CVE-2023-3595 PN1633 says the
+      vulnerabilities "can be addressed by performing a standard firmware
+      update" of the 1756-EN2*/EN3* modules.
     operational_impact: Firmware updates need a downtime window and testing; some items are workarounds, not patches.
     blunts:
       - CVE-2021-22681
@@ -330,6 +348,32 @@ controls:
         kind: vendor
         quote: "Customers should be aware of the following related CVEs and evaluate mitigations for their specific environments:"
         read: direct
+      - title: Rockwell Automation SD1672 - Reiterates Customer Guidance to Disconnect Devices from the Internet (May 2024)
+        url: https://www.rockwellautomation.com/en-us/trust-center/security-advisories/advisory.SD1672.html
+        accessed: "2026-11-08"
+        kind: vendor
+        # Three rows of the page's CVE table, in page order; the page prints the numbers without a "CVE-" prefix.
+        quote: "2023-46290 | 23-299-06 | CISA | Rockwell Automation FactoryTalk Services Platform ... 2024-21915 | 24-046-16 | CISA | Rockwell Automation FactoryTalk Service Platform ... 2024-21917 | 24-030-06 | CISA | Rockwell Automation FactoryTalk Service Platform"
+        read: direct
+      - title: Rockwell Automation PN1633 - Remote Code Execution and Denial-of-Service Vulnerabilities in Select Communication Modules (July 12, 2023)
+        url: https://www.rockwellautomation.com/en-us/trust-center/security-advisories/advisory.PN1633.html
+        accessed: "2026-12-03"
+        kind: vendor
+        # "Advance Persistent Threat" is the page's own spelling; do not correct it.
+        quote: "Rockwell Automation, in coordination with the U.S. government, has analyzed a novel exploit capability attributed to Advance Persistent Threat (APT) actors affecting select communication modules. We are not aware of current exploitation leveraging this capability, and intended victimization remains unclear."
+        read: direct
+      - title: Rockwell Automation PN1633 - Remote Code Execution and Denial-of-Service Vulnerabilities in Select Communication Modules (July 12, 2023)
+        url: https://www.rockwellautomation.com/en-us/trust-center/security-advisories/advisory.PN1633.html
+        accessed: "2026-12-03"
+        kind: vendor
+        quote: "These vulnerabilities can be addressed by performing a standard firmware update."
+        read: direct
+      - title: CISA ICSA-23-193-01 - Rockwell Automation Select Communication Modules (July 12, 2023)
+        url: https://www.cisa.gov/news-events/ics-advisories/icsa-23-193-01
+        accessed: "2026-12-03"
+        kind: government
+        quote: "No known public exploits specifically target these vulnerabilities."
+        read: direct
 
 notes: >-
   Not included: Rockwell's "Security Best Practices" and exposure-search
@@ -337,5 +381,10 @@ notes: >-
   System Security Design Guidelines (SECURE-RM001) and 1756-PM015 were not read,
   so no menu path is taken from them. Micro800 guidance in SD1771 (mode switch
   to RUN on Micro850/870, security chapters of 2080-UM002/UM005) belongs with
-  Micro800, which has no platform id yet. CVE-2023-3595 is listed only because
-  Rockwell lists it; its own advisory (ICSA-23-193-01) was not read in this pass.
+  Micro800, which has no platform id yet. CVE-2023-3595 is listed because
+  Rockwell lists it in SD1672; its advisories (Rockwell PN1633 and CISA
+  ICSA-23-193-01) were read on 2026-12-03 and are quoted on
+  rok-apply-listed-cve-mitigations. The exploit-capability statement is
+  Rockwell's own ("attributed to Advance Persistent Threat (APT) actors", the
+  page's spelling); CISA's page carries no such statement, and neither page
+  reports observed exploitation.

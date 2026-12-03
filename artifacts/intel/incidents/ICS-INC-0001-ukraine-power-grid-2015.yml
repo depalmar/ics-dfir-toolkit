@@ -57,7 +57,12 @@ chain:
   - tactic: impact
     what: >-
       Malicious remote operation of breakers; the attacks at each company "occurred within 30 minutes of
-      each other and impacted multiple central and regional facilities".
+      each other and impacted multiple central and regional facilities". E-ISAC/SANS adds a supporting
+      "telephonic denial of service on the energy company's call center with thousands of calls" so
+      customers could not report outages, and stresses that "neither BlackEnergy 3 nor KillDisk contained
+      the required components to cause the outage" - the outage came from direct operation of the control
+      systems.
+    evidence: E-ISAC/SANS Defense Use Case (open-source analysis and operator interviews)
   - tactic: inhibit-response-function
     what: >-
       KillDisk executed at the conclusion of the attack (MBR corruption), Windows HMIs embedded in RTUs
@@ -127,6 +132,24 @@ sources:
     quote: >-
       a blackout that affected around 250,000 households in several regions in Ukraine on December 23rd, 2015
     read: direct
+  - title: E-ISAC / SANS - Analysis of the Cyber Attack on the Ukrainian Power Grid (18 March 2016) - cause of the outage
+    url: https://nsarchive.gwu.edu/sites/default/files/documents/3891751/SANS-and-Electricity-Information-Sharing-and.pdf
+    accessed: '2026-12-03'
+    kind: researcher
+    quote: >-
+      neither BlackEnergy 3 nor KillDisk contained the required components to cause the outage. The outages
+      were caused by the use of the control systems and their software through direct interaction by the
+      adversary.
+    read: direct
+  - title: E-ISAC / SANS - Analysis of the Cyber Attack on the Ukrainian Power Grid (18 March 2016) - customer count and manual mode
+    url: https://nsarchive.gwu.edu/sites/default/files/documents/3891751/SANS-and-Electricity-Information-Sharing-and.pdf
+    accessed: '2026-12-03'
+    kind: researcher
+    quote: >-
+      Based on the DHS report, three Ukrainian oblenergos experienced coordinated cyber attacks that were
+      executed within 30 minutes of each other. The attack impacted 225,000 customers and required the
+      oblenergos to move to manual operations in response to the attack.
+    read: direct
   - title: Poland Power Grid Attack Targets Distributed Energy Facilities (Dragos)
     url: https://www.dragos.com/blog/poland-power-grid-attack-electrum-targets-distributed-energy-2025
     accessed: '2026-11-08'
@@ -140,6 +163,10 @@ notes: >-
   "was not able to independently review technical evidence"; the account rests on interviews. Gaps the
   sources leave open: how the actors reached the distribution management / SCADA environment beyond VPN
   use with stolen credentials, and which ICS client software was used. KillDisk has no registry malware
-  id. The E-ISAC/SANS analysis was not read in this pass. ICS-TA-0001 (DOJ, Sandworm Team labels) is listed;
+  id. The E-ISAC/SANS Defense Use Case (18 March 2016) was read directly in round 7 (2026-12-03) from the
+  National Security Archive copy: it confirms the 225,000-customer figure and the move to manual
+  operations, states plainly that "neither BlackEnergy 3 nor KillDisk contained the required components to
+  cause the outage" (the outage came from direct operation of the control systems), and adds a telephonic
+  denial-of-service against a call centre not previously recorded; it explicitly does not attribute. ICS-TA-0001 (DOJ, Sandworm Team labels) is listed;
   ICS-TA-0002 (Dragos ELECTRUM) was removed at the 2026-11-08 audit because no quoted Dragos text attributes
   the 2015 attack to it (see the chain note above). KAMACITE (ICS-TA-0003) is listed on Dragos's own words.

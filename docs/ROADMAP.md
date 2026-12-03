@@ -44,11 +44,15 @@ Ordered by value. The knowledge base comes first because every later layer
 - **CISA STIX attribution objects:** AA26-097A's STIX links addresses to
   "HYDROKITTEN" and "CYBER AVENG3RS" while the advisory prose names no group
   (noted on ICS-TA-0019 and ICS-IOC-0001). Revisit if CISA's text changes.
-- **Primary documents not yet read:** CERT Polska's full Poland 2025 report
-  (PDF), Dragos 2026 Year in Review (PDF), Mandiant APT44 report, Dragos
-  CRASHOVERRIDE and TRISIS reports, E-ISAC/SANS Ukraine 2015 report, the
-  NRC-hosted TriStation 1131 manual (public; timed out), SANS Five ICS
-  Critical Controls, DOE CESER guidance.
+- **Primary documents not yet read:** Dragos 2026 Year in Review (PDF), the full
+  Mandiant APT44 report PDF (60+ pp; only its landing page was read, round 7),
+  the NRC-hosted TriStation 1131 manual (public; timed out), and SANS Five ICS
+  Critical Controls (PDF behind a login form; landing page returned HTTP 500 on
+  retry). Read directly in round 7 (2026-12-03,
+  `docs/research/2026-12-03/primary-documents.md`): CERT Polska's full Poland 2025
+  report, the Dragos CRASHOVERRIDE and TRISIS whitepapers, the E-ISAC/SANS Ukraine
+  analysis, the Mandiant APT44 landing page, and DOE CESER's Cybersecurity
+  Baselines for Electric Distribution Systems and DER.
 - **Behind vendor logins:** Rockwell Knowledgebase (security best practices,
   5590 syslog setup), Siemens support entries, Sierra Wireless bulletins.
   Records resting on CISA republications say so.

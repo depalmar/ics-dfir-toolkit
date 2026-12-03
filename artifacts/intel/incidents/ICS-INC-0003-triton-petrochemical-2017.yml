@@ -125,11 +125,35 @@ sources:
       Schneider Electric safety systems to initiate two automatic emergency shutdowns of the refinery’s
       operations.
     read: direct
+  - title: 'Dragos - TRISIS: Analysis of Safety System Targeted Malware (whitepaper, 2017) - keyswitch in Program mode'
+    url: https://hub.dragos.com/hubfs/116-Whitepapers/TRISIS-01.pdf
+    accessed: '2026-12-03'
+    kind: vendor
+    quote: >-
+      The Triconex SIS Controller was configured with the physical keyswitch in ‘program mode’ during
+      operation. If the controller is placed in Run mode (program changes not permitted), arbitrary changes
+      in logic are not possible substantially reducing the likelihood of manipulation.
+    read: direct
+  - title: 'Dragos - TRISIS whitepaper (2017) - victim in the Middle East'
+    url: https://hub.dragos.com/hubfs/116-Whitepapers/TRISIS-01.pdf
+    accessed: '2026-12-03'
+    kind: vendor
+    quote: >-
+      In mid-November 2017, the Dragos, Inc. team discovered ICS-tailored malware deployed against at least
+      one victim in the Middle East.
+    read: direct
 notes: >-
   Two reporters' clusters are listed, neither equated with the other: Dragos's XENOTIME (ICS-TA-0004,
   "XENOTIME configured TRISIS") and Mandiant's TEMP.Veles (ICS-TA-0018, intrusion activity that led to
   TRITON's deployment, supported by CNIIHM). Both were added at integration from the actor records' direct
   reads; the incident pass's own sources (DOJ, Mandiant 2017) name neither cluster, and Mandiant's 2017 post
-  declines to attribute. The country is not named in the sources read; "Middle East" in the registry label
-  comes from reporting not read in this pass (Dragos TRISIS). Gap: neither source describes initial access
-  to the IT network or how the DCS foothold was obtained. CISA's HatMan MAR was not read.
+  declines to attribute. Dragos's TRISIS whitepaper was read directly in round 7 (2026-12-03): it places
+  "at least one victim in the Middle East" (a region, not a specific country), supporting the registry
+  label, and confirms the controller's physical keyswitch was in Program mode, so Run mode would have
+  blocked the logic change. The whitepaper also frames the attack differently from Mandiant and CISA: Dragos
+  says "the malware leverages no inherent vulnerability in Schneider Electric products" and that "no real
+  vulnerability or exploit is utilized by TRISIS" - where Mandiant/CISA (and ICS-MAL-0005) describe a
+  firmware 0-day used by inject.bin to escalate privilege. Both readings are kept: Dragos stresses that
+  TRISIS depends on understanding how Triconex works rather than on an exploit of a documented flaw (logged
+  in VERIFICATION). Gap: neither source describes initial access to the IT network or how the DCS foothold
+  was obtained. CISA's HatMan MAR was read in an earlier pass (ICS-MAL-0005).

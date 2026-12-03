@@ -76,7 +76,9 @@ chain:
     what: >-
       US Government (July 2021 update to TA17-163A) attributes deployment to Russian nation-state cyber
       actors; DOJ (2020) names GRU Unit 74455, tracked as Sandworm Team, and Industroyer; ESET (2022) says
-      Industroyer "was used in 2016 by the Sandworm APT group"; Dragos attributes it to ELECTRUM.
+      Industroyer "was used in 2016 by the Sandworm APT group"; Dragos attributes it to ELECTRUM and, in its
+      2017 CRASHOVERRIDE whitepaper, "assesses with high confidence through confidential sources that
+      ELECTRUM has direct ties to the Sandworm team" (ELECTRUM is ICS-TA-0002, not merged here).
 lessons:
   - lesson: >-
       ICS protocols such as IEC 104 and IEC 61850 lack authentication; where field devices cannot
@@ -116,6 +118,15 @@ sources:
       On top of the fact that the malware clearly possesses the unique capabilities to perform the attack, it
       contains an activation timestamp for December 17th, 2016, the day of the power outage.
     read: direct
+  - title: 'Dragos - CRASHOVERRIDE: Analysis of the Threat to Electric Grid Operations (whitepaper, v2.20170613)'
+    url: https://hub.dragos.com/hubfs/116-Whitepapers/CrashOverride-whitepaper.pdf
+    accessed: '2026-12-03'
+    kind: vendor
+    quote: >-
+      Dragos assesses with high confidence that the same malware was used in the cyber-attack to de-energize
+      a transmission substation on December 17, 2016, resulting in outages for an unspecified number of
+      customers.
+    read: direct
   - title: 'Industroyer2: Industroyer reloaded (ESET)'
     url: https://www.welivesecurity.com/2022/04/12/industroyer2-industroyer-reloaded/
     accessed: '2026-11-08'
@@ -144,5 +155,10 @@ notes: >-
   later "highly probable"; the US Government's 2021 attribution statement is the firmest link. The
   one-hour outage of part of Kyiv is ESET's statement citing Reuters. CVE-2015-5374 is listed because the
   framework carried a module for it; no source read confirms the module was run against a relay in this
-  incident (see exploitation.yml). IEC 60870-5-101 has no registry protocol id. The Dragos CRASHOVERRIDE
-  report itself was not read in this pass.
+  incident (see exploitation.yml). The Dragos CRASHOVERRIDE whitepaper was read directly in round 7
+  (2026-12-03): Dragos places the de-energization at "a single transmission level substation" on 17
+  December 2016 with high confidence that CRASHOVERRIDE was the malware used, and notes the SIPROTEC DoS
+  module "was unavailable to Dragos at the time of publication" and that Dragos "could not validate that
+  this module exists" (ESET analysed it), which further weakens any claim the relay-DoS ran here. The
+  whitepaper's IEC-104 detail (sequence mode sets IOAs to open; range mode toggles open/closed) and OPC
+  "Denial of Visibility" are carried in ICS-MAL-0004. IEC 60870-5-101 has no registry protocol id.

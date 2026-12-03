@@ -107,6 +107,18 @@ references:
     kind: vendor
     quote: "Sponsored by Russian military intelligence, APT44 is a dynamic and operationally mature threat actor that is actively engaged in the full spectrum of espionage, attack, and influence operations."
     read: direct
+  - title: Mandiant - Unearthing APT44, Russia's Notorious Cyber Sabotage Unit Sandworm (17 April 2024) - scope and attribution of action
+    url: https://cloud.google.com/blog/topics/threat-intelligence/apt44-unearthing-sandworm
+    accessed: "2026-12-03"
+    kind: vendor
+    quote: "APT44 has aggressively pursued a multi-pronged effort to help the Russian military gain a wartime advantage and is responsible for nearly all of the disruptive and destructive operations against Ukraine over the past decade."
+    read: direct
+  - title: Mandiant - Unearthing APT44 (17 April 2024) - energy-grid disruptions 2015 and 2016
+    url: https://cloud.google.com/blog/topics/threat-intelligence/apt44-unearthing-sandworm
+    accessed: "2026-12-03"
+    kind: vendor
+    quote: "These operations include first-of-their-kind disruptions of Ukraine's energy grid in the winters of 2015 and 2016, the global NotPetya attack timed to coincide with Ukraine's Constitution Day in 2017, and the disruption of the opening ceremony of the 2018 Pyeongchang Olympics in response to Russia's doping ban from the games, to name a few."
+    read: direct
   - title: Mandiant - Sandworm Disrupts Power in Ukraine Using a Novel Attack Against Operational Technology (9 November 2023)
     url: https://cloud.google.com/blog/topics/threat-intelligence/sandworm-disrupts-power-ukraine-operational-technology/
     accessed: "2026-11-08"
@@ -143,5 +155,18 @@ notes: >-
   also assesses that GRU unit 74455 'is likely responsible for supporting the
   creation of CARR'; CARR is its own record (ICS-TA-0010), not an alias. Protocols
   (IEC 60870-5-104; Industroyer's IEC-101, IEC-104, IEC 61850 and OPC DA per ESET)
-  are named in text only until protocol records exist. Mandiant's full APT44
-  report (PDF) was not read; nothing here rests on it.
+  are named in text only until protocol records exist. Mandiant's APT44 landing page
+  was read directly in round 7 (2026-12-03) and two of its statements - APT44 being
+  'responsible for nearly all of the disruptive and destructive operations against
+  Ukraine over the past decade' and the '2015 and 2016' grid disruptions - are added
+  as sources; the full 60+ page report PDF was not read, and the record's cluster
+  boundary is unchanged. CERT Polska's full report (read directly in round 7) adds a
+  fourth reporter's view of the December 2025 Poland wiper: it compared DynoWiper with
+  Sandworm / Seashell Blizzard tooling and the PowerShell loader with the technique
+  behind ArguePatch and RansomBoggs, but concluded the similarity is 'too low to
+  attribute DynoWiper to previously used wiper families' and that it 'cannot
+  conclusively determine whether the actor behind the "Sandworm" activity cluster
+  participated in the attack to any extent'. So the Sandworm link to ICS-INC-0008
+  rests on ESET (medium confidence, wiper only) plus CERT Polska's unresolved
+  similarity; link_confidence stays as the overall record provenance and no merge is
+  implied.

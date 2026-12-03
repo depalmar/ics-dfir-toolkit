@@ -56,7 +56,11 @@ ics_effects:
 chain:
   - tactic: initial-access
     what: >-
-      "gained initial access in this incident through vulnerable internet-facing edge devices" (CISA).
+      "gained initial access in this incident through vulnerable internet-facing edge devices" (CISA). At
+      the renewable sites a FortiGate served as VPN concentrator and firewall with its VPN interface exposed
+      to the internet and no multi-factor authentication; some had been vulnerable to remote code execution
+      in the past (CERT Polska PDF).
+    evidence: FortiGate VPN/firewall logs (partly destroyed by the factory reset), CERT Polska PDF
   - tactic: lateral-movement
     what: >-
       "Threat actors leveraged default credentials ... to pivot onto the HMI and RTUs" (CISA).
@@ -73,6 +77,11 @@ chain:
       A partially automated plan triggered on the morning of 29 December damaged controller firmware,
       deleted system files and launched custom wiper malware against RTUs, local HMIs, protection relays and
       communications devices (serial port servers, modems, routers, switches) at grid connection points.
+      On Hitachi RTU560 controllers the attacker logged into the web interface with the default "Default"
+      account and uploaded corrupted ELF firmware so "the processor executed an invalid instruction, which
+      caused a fault and led to a device reboot loop" (CERT Polska PDF); Mikronika Linux RTUs were wiped
+      over SSH as root; Moxa NPort servers were factory-reset and given unreachable IPs.
+    evidence: RTU560 web-interface event log (user "Default", firmware 13.5.3.0), recovered Mikronika logs (CERT Polska PDF)
   - tactic: impact
     what: >-
       Substations lost communication with the DSO and remote control; generation continued. The CHP wiper
@@ -81,7 +90,11 @@ chain:
     what: >-
       CERT Polska: infrastructure shows "a high degree of overlap" with Static Tundra (Cisco), Berserk Bear
       (CrowdStrike), Ghost Blizzard (Microsoft) and Dragonfly (Symantec), calling it the first publicly
-      described destructive activity attributed to that cluster. Dragos: ELECTRUM, moderate confidence.
+      described destructive activity attributed to that cluster. In its full report CERT Polska also compares
+      DynoWiper with Sandworm / Seashell Blizzard wiper tooling but says the similarity is "too low to
+      attribute DynoWiper to previously used wiper families" and that it "cannot conclusively determine
+      whether the actor behind the 'Sandworm' activity cluster participated in the attack to any extent".
+      Dragos: ELECTRUM, moderate confidence. ESET: Sandworm, medium confidence, wiper only.
 lessons:
   - lesson: >-
       Vulnerable and end-of-support edge devices remain a prime target; prioritise them for replacement or
@@ -143,6 +156,39 @@ sources:
       Through our incident response work, Dragos can confirm the seriousness of the attack and assess with
       moderate confidence that the threat group ELECTRUM is responsible.
     read: direct
+  - title: Energy Sector Incident Report - 29 December 2025 (CERT Polska, PDF) - FortiGate initial access
+    url: https://cert.pl/uploads/docs/CERT_Polska_Energy_Sector_Incident_Report_2025.pdf
+    accessed: '2026-12-03'
+    kind: government
+    quote: >-
+      In each affected facility, a FortiGate device was present, serving as both a VPN concentrator and
+      a firewall. In every case, the VPN interface was exposed to the Internet and allowed authentication
+      to accounts defined in the configuration without multi-factor authentication.
+    read: direct
+  - title: Energy Sector Incident Report - 29 December 2025 (CERT Polska, PDF) - RTU firmware corruption
+    url: https://cert.pl/uploads/docs/CERT_Polska_Energy_Sector_Incident_Report_2025.pdf
+    accessed: '2026-12-03'
+    kind: government
+    quote: >-
+      As a result, the processor executed an invalid instruction, which caused a fault and led to a device
+      reboot loop.
+    read: direct
+  - title: Energy Sector Incident Report - 29 December 2025 (CERT Polska, PDF) - CHP long-term infiltration
+    url: https://cert.pl/uploads/docs/CERT_Polska_Energy_Sector_Incident_Report_2025.pdf
+    accessed: '2026-12-03'
+    kind: government
+    quote: >-
+      The destructive attack was preceded by a long-term infiltration of the infrastructure and the theft
+      of sensitive information related to the organization's operations.
+    read: direct
+  - title: Energy Sector Incident Report - 29 December 2025 (CERT Polska, PDF) - Sandworm similarity, not attributed
+    url: https://cert.pl/uploads/docs/CERT_Polska_Energy_Sector_Incident_Report_2025.pdf
+    accessed: '2026-12-03'
+    kind: government
+    quote: >-
+      Despite identifying commonalities in behavioral characteristics and overall architecture, the level of
+      similarity is too low to attribute DynoWiper to previously used wiper families.
+    read: direct
 notes: >-
   Attribution conflict: CERT Polska points to the Static Tundra / Berserk Bear / Ghost Blizzard / Dragonfly
   cluster (registry ICS-TA-0017, Dragonfly) on infrastructure overlap; Dragos says ELECTRUM (ICS-TA-0002),
@@ -150,5 +196,12 @@ notes: >-
   deployment to Sandworm (ICS-TA-0001) with medium confidence and only for the wiper. All three are listed
   as reported; none is preferred. The ESET attribution and the wiper links (ICS-MAL-0013 DynoWiper,
   ICS-MAL-0014 LazyWiper) were added at integration from the actor and malware records' direct reads. The disclosure date is the Polish Prime Minister's briefing on 14 January 2026 as Dragos
-  reports it; CERT Polska's report followed on 30 January 2026. The CERT Polska PDF (timeline, IOCs,
-  device vendors) was not read in this pass.
+  reports it; CERT Polska's report followed on 30 January 2026. The full CERT Polska PDF (46 pages) was
+  read directly in round 7 (2026-12-03): it establishes that initial access to the renewable sites was an
+  internet-exposed FortiGate SSL-VPN with no MFA (not only "edge devices"); that the RTU560 firmware was
+  corrupted via the default "Default" web account; and that CERT Polska itself compared DynoWiper with
+  Sandworm / Seashell Blizzard tooling but found the similarity too low to attribute, so the Sandworm link
+  is now carried by two reporters (ESET with medium confidence for the wiper, and CERT Polska as an
+  unresolved similarity), still short of a merge. The PDF's IOC and detection-rule sections (hashes,
+  addresses, YARA) are not retyped here; indicator values belong in ICS-IOC-0002, parsed from the
+  publisher's file.

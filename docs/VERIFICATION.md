@@ -214,3 +214,74 @@ columns under `-layout`. No quote on these hosts carried `read: summariser`.
 | hardening/siemens-s7 | controls[s7-account-lockout].sources[0].url, title | the "Configuring access levels (S7-1500)" page, which does not carry the sentence | "Overview of the CPU properties (S7-1500)" (V20), same page as above; the quote itself is unchanged | as above | Playwright |
 | check_quotes.py | norm | a word hyphenated at a line end ("rele-" newline "vance", as pdftotext prints the SIPROTEC 5 manual) was not matched to "relevance" | the hyphen and the break are joined, as the intra-word hyphen already was | - | - |
 | check_quotes.py | --saved DIR | - | checks quotes against saved page texts (`<sha1(url)>.txt`, url and fetch time in two header lines) instead of fetching; a Markdown copy's links, images, `<br>` and escapes are reduced to text first; results go under "Checked against a saved copy", never under "no longer on the page" | - | - |
+
+## Round 7 - 2026-12-03 (trust half: two withdrawn pages, SLMP, 7045, KEV ledger)
+
+Pages were re-read where the record said a quote could no longer be checked
+against its page, with the fetch method named per row. The Dragos landing page
+draws its timeline with script: a plain fetch of the HTML never contains it,
+which is why the sentence looked gone; a rendering fetch shows it verbatim. The
+Hitachi Energy publisher serves the 670 series 2.2 cybersecurity deployment
+guideline as Rev. W (138 pages); pages 1-40 were read under this project's
+per-document cap, which reached section 3.3 but not Section 6. Mitsubishi's
+Remote Password section sits past the same cap in every public document found,
+so ICS-PROTO-0020 stays as it was.
+
+| Record | Field | Was | Now | Source | Read |
+| --- | --- | --- | --- | --- | --- |
+| ICS-MAL-0015 | references[Dragos YIR].accessed, title; unverified; summary | unverified: true; summary said the page "no longer carries" the sentence | sentence verbatim in the page's "NEW - Year In Review Timeline" entry "PathWiper Destructive Malware Emerges / March 2025"; unverified removed, medium kept (Dragos is one reporter for the ELECTRUM link) | https://www.dragos.com/ot-cybersecurity-year-in-review | Firecrawl (rendered) |
+| ICS-0014 | artifacts[Fault / disturbance records].sources[Hitachi].url, title, accessed; confidence, unverified | Rev. Y link (publisher: "does not exist anymore"); medium, unverified | Rev. W link; quote verbatim in section 3.3 "FTP access with TLS, FTPACCS"; high restored (three vendor sources, all read) | https://publisher.hitachienergy.com/download?DocumentID=1MRK511399-UEN&...&DocumentRevisionId=W | Firecrawl (PDF parser, pages 1-40 of 138) |
+| ICS-0014 | integrity_features[Relion 670 security events]; artifacts[Relion 670 security events] | medium, unverified (Rev. Y) | unchanged: the three quotes belong to Section 6 (pages 97-102 of Rev. W), beyond the pages read; notes name the current revision and its Rev. T change "Added two new security events. Updated ACTIVLOG settings." | as above | - |
+| ICS-0014 | references, collection[PCM600/FTP].references, last_verified | Rev. Y only; 2026-11-08 | Rev. Y entry kept as the document read on 2026-11-08, Rev. W added; 2026-12-03 | as above | - |
+| ICS-PROTO-0020 | authentication.detail, notes | "none", unverified, section not read | unchanged; detail records the 2026-12-03 search (long PDFs only, hosts unreachable from the sandbox, snippets are leads) | - | - |
+| ICS-DS-0006 | events, gaps, sources | gaps: "Service installation (System 7045) is not yet listed" | System 7045 event added with the Security 4697 counterpart; four quotes from two Microsoft Learn pages (7045 table and example; Audit Security System Extension) | https://learn.microsoft.com/troubleshoot/windows-server/performance/troubleshoot-unexpected-reboots-system-event-logs ; https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-security-system-extension | microsoft_docs_fetch |
+| kev-watch | triaged[CVE-2018-4063].decision, date, basis | deferred (2026-11-08) | no-indicators (2026-12-03): KEV record, ICSA-19-122-03, the SWI-PSA-2019-003 page and CISA's 2025-12-12 catalog alert read; no primary source publishes indicators or an exploitation date; the bulletin PDF is behind a vendor sign-in | https://www.cisa.gov/news-events/ics-advisories/icsa-19-122-03 ; https://source.sierrawireless.com/resources/airlink/software_reference_docs/technical-bulletin/sierra-wireless-technical-bulletin---swi-psa-2019-003 | urllib; Firecrawl |
+| kev-watch | header comment | checked against catalog 2026.11.06 | re-checked against 2026.11.30 (1,810 entries) from the cisagov/kev-data copy; CISA's own feed URL moved to /sites/default/files/feeds/ | https://www.cisa.gov/known-exploited-vulnerabilities-catalog | urllib |
+| exploitation.yml | records | 4 (CVE-2018-4063 "not read") | 17: dated report for CVE-2014-0751 ("since at least January 2012", ICS-ALERT-14-281-01E); undated vendor reports for CVE-2014-4114 (MS14-060) and CVE-2022-42475 (FG-IR-22-398, plus AA24-038A); CVE-2018-4063 searched list rewritten from the pages read; ten more CVEs with `reports: []` and what was read (CISA ICSAs, AA22-103A) | see each record | urllib; microsoft_docs_fetch; Firecrawl |
+
+## Round 7 - 2026-12-03 (primary documents)
+
+Seven primary documents the knowledge base cited second-hand or not at all were
+read directly (research note: `docs/research/2026-12-03/primary-documents.md`).
+Most readings confirm and deepen existing claims; the rows below are the places a
+document refined or diverged from a record's current wording, plus the notes that
+said a document "was not read" and are now corrected. The SANS "Five ICS
+Cybersecurity Critical Controls" PDF is still not read (landing page HTTP 500, PDF
+behind a login form); no claim rested on it. No record was made `unverified`:
+every divergence is a sourced reporter difference or a refinement, not a quote
+gone from its page.
+
+| Record | Field | Was | Now | Source | Read |
+| --- | --- | --- | --- | --- | --- |
+| ICS-MAL-0005 / ICS-INC-0003 | firmware-implant capability / incident note | implant described only as exploiting a firmware 0-day (Mandiant/CISA) | Dragos's 2017 TRISIS report, read directly, states "no real vulnerability or exploit is utilized by TRISIS" and "leverages no inherent vulnerability in Schneider Electric products"; both readings kept (Dragos: relies on Triconex knowledge; Mandiant/CISA: a later-detailed firmware 0-day). Genuine reporter divergence, not a correction of either | https://hub.dragos.com/hubfs/116-Whitepapers/TRISIS-01.pdf | direct (Firecrawl PDF) |
+| ICS-INC-0003 | note (country) | "Middle East" label came from "reporting not read in this pass (Dragos TRISIS)" | Dragos TRISIS read directly: "at least one victim in the Middle East" (a region, not a country); label now has a directly-read source | as above | direct (PDF) |
+| ICS-INC-0002 / ICS-MAL-0004 | SIPROTEC DoS capability | "A DoS module exploits CVE-2015-5374 in Siemens SIPROTEC devices" stated flatly | Dragos CRASHOVERRIDE: the module "was unavailable to Dragos at the time of publication" and Dragos "could not validate that this module exists" (ESET analysed it); caveat added, strengthening the existing "no source confirms the relay-DoS ran here" note | https://hub.dragos.com/hubfs/116-Whitepapers/CrashOverride-whitepaper.pdf | direct (PDF) |
+| ICS-MAL-0004 | ics_effects; OPC capability | denial-of-control, loss-of-availability, loss-of-protection; OPC DA under native-protocol control only | added loss-of-view and an "OPC-based denial of visibility" capability (OPC.exe writes 0x01 "Primary Variable Out of Limits"), from the Dragos whitepaper; no ATT&CK id added, MAPPINGS unchanged | as above | direct (PDF) |
+| ICS-INC-0008 | initial-access chain / note | "vulnerable internet-facing edge devices" (CISA) | CERT Polska full PDF: an internet-exposed FortiGate SSL-VPN with no MFA; RTU560 firmware corrupted via the default "Default" web account; refinement, not contradiction | https://cert.pl/uploads/docs/CERT_Polska_Energy_Sector_Incident_Report_2025.pdf | direct (Firecrawl PDF, 40 of 46 pp) |
+| ICS-INC-0008 / ICS-TA-0001 | attribution / notes | Sandworm link to Poland 2025 rested on ESET alone (medium, wiper only) | CERT Polska's own report also compares DynoWiper with Sandworm/Seashell Blizzard tooling but finds the similarity "too low to attribute" and "cannot conclusively determine whether the actor behind the 'Sandworm' activity cluster participated"; now two reporters, both short of attribution; no merge, link_confidence unchanged | as above | direct (PDF) |
+| ICS-TA-0001 | note | "Mandiant's full APT44 report (PDF) was not read; nothing here rests on it" | APT44 landing page read directly; two statements added (APT44 "responsible for nearly all of the disruptive and destructive operations against Ukraine over the past decade"; the "2015 and 2016" grid disruptions). Full 60+ pp PDF still unread; cluster boundary unchanged | https://cloud.google.com/blog/topics/threat-intelligence/apt44-unearthing-sandworm | direct (curl, HTML to text) |
+| ICS-INC-0001 / ICS-MAL-0003 | note / references | "The E-ISAC/SANS analysis was not read in this pass" | E-ISAC/SANS Defense Use Case read directly (National Security Archive copy): confirms 225,000 customers and manual-mode operation, states "neither BlackEnergy 3 nor KillDisk contained the required components to cause the outage", and adds a telephonic denial-of-service on the call centre; explicitly does not attribute | https://nsarchive.gwu.edu/sites/default/files/documents/3891751/SANS-and-Electricity-Information-Sharing-and.pdf | direct (Firecrawl PDF, 30 pp) |
+| hardening/baseline | 9 controls' sources; notes | no DOE CESER source; note said SANS Five Controls not fetched | DOE CESER/NARUC Cybersecurity Baselines (Feb 2024) read directly; 9 baselines (1.A, 1.E, 2.A, 2.F, 2.H, 2.R, 2.S, 2.T, 2.X) quoted onto the matching controls; SANS Five Controls retried and still behind a login/500, recorded | https://www.energy.gov/sites/default/files/2025-01/NARUC_Cybersecurity-Baselines-Report%201.pdf | direct (Firecrawl PDF, 12 pp) |
+
+## Round 7 - 2026-12-03 (follow-ups)
+
+Two items handed on by the trust round and the weekly advisory watch (research
+note: `docs/research/2026-12-03/ioc-0001-refresh.md`). The indicator file behind
+ICS-IOC-0001 was re-downloaded from cisa.gov with urllib (`python3 -I`, browser
+User-Agent): CISA had not changed it (HTTP Last-Modified Wed, 22 Jul 2026). The
+digest recorded on 2026-11-08 was of Firecrawl's copy with the file's CRLF line
+endings rewritten as LF - removing the carriage returns from the publisher's
+bytes reproduces the old size and digest exactly - and the re-parse gives the
+same 21 indicators. The publisher's files are now committed beside the set, as
+ICS-IOC-0004's are. The two Rockwell claims were checked against the saved page
+copies; Rockwell's own PN1633 was read through Firecrawl (1 credit) because no
+saved copy existed. SD1672 was not re-fetched: its saved copy is consistent and
+the finding against it turned on the "CVE-" prefix, not on a missing row.
+
+| Record | Field | Was | Now | Source | Read |
+| --- | --- | --- | --- | --- | --- |
+| ICS-IOC-0001 | header; accessed | digests of Firecrawl rawHtml copies kept only in a research scratchpad (July JSON 29829 bytes, `46561b15...`); accessed 2026-11-08 | the publisher's bytes, committed in `artifacts/intel/iocs/ICS-IOC-0001-cisa-aa26-097a/` (July JSON 30600 bytes, `079eb0f5...`; the July XML and both April files matched their 2026-11-08 digests byte for byte; the advisory page committed too, since the association months come only from its tables); header keeps both digests with dates and the CRLF/LF reason and lists the bundle's unrepresented objects; accessed 2026-12-03; 21 indicators unchanged (0 added, 0 removed, 0 changed in type, role, dates or context) | https://www.cisa.gov/sites/default/files/2026-07/AA26-097A.stix_.json | urllib (python3 -I) |
+| kev-watch | upstream[ICS-IOC-0001] | `46561b15...` (Firecrawl copy) | `079eb0f5...` (publisher's bytes); `advisory_watch.py --upstream --draft` exits 0 with "Indicator files changed upstream (0)" | as above | urllib |
+| hardening/rockwell-logix | controls[rok-apply-listed-cve-mitigations].why | "CVE-2021-22681 and CVE-2023-3595 are the ones most often tied to active threat activity." - no cited page carried it, and the CISA page for CVE-2023-3595 says "No known public exploits specifically target these vulnerabilities." | re-sourced to the pages that make a statement: Rockwell PN1633, in its own words, "analyzed a novel exploit capability attributed to Advance Persistent Threat (APT) actors" and is "not aware of current exploitation leveraging this capability" (the page's spelling "Advance" kept, with a comment); CISA's sentence quoted beside it; "most often" dropped; CVE-2021-22681's KEV listing stated as PN1550's KEV flag and the ledger record it. Confidence stays high: every statement is now the vendor's or CISA's own | https://www.rockwellautomation.com/en-us/trust-center/security-advisories/advisory.PN1633.html ; https://www.cisa.gov/news-events/ics-advisories/icsa-23-193-01 | Firecrawl (rendered, basic proxy); urllib (live page and the 2026-12-03 saved copy) |
+| hardening/rockwell-logix | controls[rok-apply-listed-cve-mitigations].how; sources | "FactoryTalk Services Platform CVE-2023-46290, CVE-2024-21915 and CVE-2024-21917" as though SD1672 printed those ids | the table described as the page prints it: numbers without a "CVE-" prefix in a "CVE No." column beside ICSA alert codes and product-named advisory links; the three FactoryTalk rows added as a spliced table-row quote; the row the record omits (2024-21914 / 24-086-04, FactoryTalk View ME) named. The claim itself stands: the page lists the three numbers | https://www.rockwellautomation.com/en-us/trust-center/security-advisories/advisory.SD1672.html | saved copy (Firecrawl, 2026-11-08) |
+| hardening/rockwell-logix | notes; header comment | "its own advisory (ICSA-23-193-01) was not read in this pass" | both advisories read on 2026-12-03 and quoted; notes say whose statement the APT sentence is and that neither page reports observed exploitation; PN1633 added to the header's source list | as above | as above |

@@ -203,6 +203,7 @@ collection:
     confidence: high
     references:
       - https://publisher.hitachienergy.com/download?DocumentID=1MRK511399-UEN&LanguageCode=en&DocumentPartId=&Action=download&DocumentRevisionId=Y&parentURL=68747470733a2f2f7075626c69736865722e68697461636869656e657267792e636f6d2f646f63756d656e74733f6369643d39414146343032303838
+      - https://publisher.hitachienergy.com/download?DocumentID=1MRK511399-UEN&LanguageCode=en&DocumentPartId=&Action=download&DocumentRevisionId=W&parentURL=68747470733a2f2f7075626c69736865722e68697461636869656e657267792e636f6d2f646f63756d656e74733f6369643d39414146343032303838
 volatility:
   - Relion 670 v2.2 keeps up to 10240 security events, then overwrites the oldest; event 9996 marks the overflow warning at 10000.
   - >-
@@ -242,9 +243,12 @@ references:
   - title: CISA - Poland Energy Sector Cyber Incident Highlights OT and ICS Security Gaps (10 February 2026)
     url: https://www.cisa.gov/news-events/alerts/2026/02/10/poland-energy-sector-cyber-incident-highlights-ot-and-ics-security-gaps
     accessed: "2026-11-08"
-  - title: 670 series Version 2.2 IEC Cybersecurity deployment guideline (Hitachi Energy, 1MRK 511 399-UEN)
+  - title: 670 series Version 2.2 IEC Cybersecurity deployment guideline (Hitachi Energy, 1MRK 511 399-UEN, Rev. Y link as read on 2026-11-08; the publisher now answers it with "does not exist anymore")
     url: https://publisher.hitachienergy.com/download?DocumentID=1MRK511399-UEN&LanguageCode=en&DocumentPartId=&Action=download&DocumentRevisionId=Y&parentURL=68747470733a2f2f7075626c69736865722e68697461636869656e657267792e636f6d2f646f63756d656e74733f6369643d39414146343032303838
     accessed: "2026-11-08"
+  - title: 670 series Version 2.2 IEC Cybersecurity deployment guideline (Hitachi Energy, 1MRK511399-UEN Rev. W, 138 pages; pages 1-40 read)
+    url: https://publisher.hitachienergy.com/download?DocumentID=1MRK511399-UEN&LanguageCode=en&DocumentPartId=&Action=download&DocumentRevisionId=W&parentURL=68747470733a2f2f7075626c69736865722e68697461636869656e657267792e636f6d2f646f63756d656e74733f6369643d39414146343032303838
+    accessed: "2026-12-03"
   - title: SIPROTEC 5 Operation manual V08.83 (Siemens, C003-G)
     url: https://cache.industry.siemens.com/dl/files/321/109742321/att_1089364/v1/SIP5_Operating_V08.83_Manual_C003-G_en.pdf
     accessed: "2026-11-08"
@@ -254,7 +258,7 @@ references:
   - title: ESET - Win32/Industroyer, a new threat for industrial control systems (whitepaper, 2017-06-12)
     url: https://www.welivesecurity.com/wp-content/uploads/2017/06/Win32_Industroyer.pdf
     accessed: "2026-11-08"
-last_verified: "2026-11-08"
+last_verified: "2026-12-03"
 notes: >-
   A class record: products differ, so every vendor-specific claim names its
   product and version. The Relion event numbers come from the 670 series 2.2
@@ -273,10 +277,18 @@ notes: >-
   here; check that the factory default user is removed or changed. The 670
   series 2.2 guideline link (1MRK511399-UEN, DocumentRevisionId=Y) now opens
   Hitachi Energy's "the linked document cannot open as it does not exist
-  anymore" page (rendered read, 2026-11-08), so its four quotes are kept as
-  read on 2026-11-08 but the feature and the two artifacts they support are
-  marked unverified at medium until the current revision is located and
-  re-read; the collection methods that cite it carry the same caveat.
+  anymore" page (rendered read, 2026-11-08). The publisher now serves the
+  guideline as Rev. W (138 pages; DocumentRevisionId=W, located 2026-12-03).
+  Its first 40 pages were read (this project's per-document read cap): the
+  FTP-without-TLS sentence is verbatim in section 3.3, so the disturbance-record
+  artifact cites Rev. W at high again. The three security-event quotes (event
+  contents, the 10240-event store, events not resent after a server outage)
+  belong to Section 6 "User activity logging" (pages 97-102 of Rev. W), which
+  was not reached, so the security-events feature and artifact keep their Rev. Y
+  source and stay unverified at medium until those pages are read; the
+  collection methods that cite Rev. Y carry the same caveat. Rev. W's revision
+  history records "Added two new security events. Updated ACTIVLOG settings."
+  at Rev. T (2021-11), so the event list may differ from the Rev. Y read.
 response: baseline
 artifacts:
   - locator: RTU500 (RTU560) event log / security event archive - RTU web server, archives on CompactFlash
@@ -448,8 +460,7 @@ artifacts:
     retention: Ring buffer on the relay; oldest records deleted automatically when full
     forensic_value: high
     evidence_type: [impact, impair-process-control, timeline]
-    confidence: medium
-    unverified: true
+    confidence: high
     collection_impact: online-vendor-tool
     description: >-
       Analog and binary recordings around a fault or trip. SIPROTEC 5 exports
@@ -473,9 +484,9 @@ artifacts:
           deleted. In addition, the meters for fault number and fault-record
           number are reset to 0.
         read: direct
-      - title: 670 series Version 2.2 IEC Cybersecurity deployment guideline (Hitachi Energy, 1MRK 511 399-UEN)
-        url: https://publisher.hitachienergy.com/download?DocumentID=1MRK511399-UEN&LanguageCode=en&DocumentPartId=&Action=download&DocumentRevisionId=Y&parentURL=68747470733a2f2f7075626c69736865722e68697461636869656e657267792e636f6d2f646f63756d656e74733f6369643d39414146343032303838
-        accessed: "2026-11-08"
+      - title: 670 series Version 2.2 IEC Cybersecurity deployment guideline (Hitachi Energy, 1MRK511399-UEN Rev. W, section 3.3 FTP access with TLS)
+        url: https://publisher.hitachienergy.com/download?DocumentID=1MRK511399-UEN&LanguageCode=en&DocumentPartId=&Action=download&DocumentRevisionId=W&parentURL=68747470733a2f2f7075626c69736865722e68697461636869656e657267792e636f6d2f646f63756d656e74733f6369643d39414146343032303838
+        accessed: "2026-12-03"
         kind: vendor
         quote: >-
           It is only possible to access disturbance records from the IED if FTP

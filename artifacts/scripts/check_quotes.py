@@ -69,6 +69,17 @@ RENDERED_HOSTS = {
     # answers with an Anubis proof-of-work challenge page instead of the PDF.
     "www.europol.europa.eu", "publisher.hitachienergy.com", "inria.hal.science",
 }
+# Single pages that draw part of their text with JavaScript on a host whose other pages are plain
+# HTML, so the host as a whole stays checkable. Round 7 (2026-12-03): Dragos's Year in Review
+# landing page draws its timeline by script; the PathWiper sentence is verbatim once rendered.
+RENDERED_PAGES = {
+    "https://www.dragos.com/ot-cybersecurity-year-in-review",
+}
+
+
+def rendered_only(url: str) -> bool:
+    """True when a plain fetch of this url can miss text a browser would show."""
+    return urlparse(url).netloc in RENDERED_HOSTS or url.rstrip("/") in RENDERED_PAGES
 TR = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-",
                     "‐": "-", "‑": "-", " ": " ", " ": " ", " ": " ", "​": ""})
 BLOCK = r"p|div|li|ul|ol|h[1-6]|tr|td|th|table|section|article|header|footer|blockquote|pre|figure|figcaption|dt|dd"
@@ -214,7 +225,7 @@ def check(sources: list[dict], getter=None, saved: Path | None = None) -> list[d
             text, st = pages[s["url"]]
             gone = None if text is None else missing_fragment(s["quote"], text)
             row = {**s, "status": st if text is None else ("missing" if gone else "ok")}
-            if row["status"] == "missing" and urlparse(s["url"]).netloc in RENDERED_HOSTS:
+            if row["status"] == "missing" and rendered_only(s["url"]):
                 row["status"] = "rendered"   # the text may only exist once a browser runs the page
         if gone and row["status"] in ("missing", "saved-missing"):
             m = difflib.SequenceMatcher(None, text, gone, autojunk=False).find_longest_match(0, len(text), 0, len(gone))

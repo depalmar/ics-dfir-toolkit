@@ -24,6 +24,14 @@ authentication:
     Group, read directly) saying plain SLMP carries no strong authentication;
     only the first 30 of 242 pages of Mitsubishi's SLMP Reference Manual were
     read, and its authentication content was not. Treat as unauthenticated.
+    Searched again on 2026-12-03: the Remote Password section (Unlock 1630 /
+    Lock 1631, per search snippets) exists only inside long Mitsubishi PDFs
+    (SLMP Reference Manual SH-080956ENG, 242 pages; MELSEC iQ-F FX5 User's
+    Manual (SLMP) JY997D56001; MELSEC Communication Protocol Reference Manual
+    SH-080008) whose relevant pages lie past this project's 40-page read cap;
+    no Mitsubishi HTML page states it, and the Mitsubishi download hosts are not
+    reachable from the research sandbox. The snippets are leads, not reads, so
+    the value stays "none" and unverified.
 encryption: None documented in the sources read.
 parsers: []
 platforms: []
@@ -32,7 +40,8 @@ notes: >-
   Suricata parser for SLMP was verified in this round. The SLMP manual's table
   of contents lists a "Remote Password" command section (Lock/Unlock, section
   5.7); it was not read, and the "none" authentication value has not been
-  reconciled with it. The nhimg.org guide states it was "Researched and
+  reconciled with it (still open after the 2026-12-03 search recorded under
+  authentication.detail and in docs/ROADMAP.md). The nhimg.org guide states it was "Researched and
   written by the NHI Mgmt Group editorial team using AI tools"; it is a lead,
   not a basis for the authentication value.
 confidence: low

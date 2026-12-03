@@ -81,6 +81,12 @@ controls:
         kind: government
         quote: "These mitigations should be applied to any internet-facing PLCs."
         read: direct
+      - title: DOE CESER / NARUC - Cybersecurity Baselines for Electric Distribution Systems and DER (February 2024), Baseline 2.X Limit OT Connections to Public Internet
+        url: https://www.energy.gov/sites/default/files/2025-01/NARUC_Cybersecurity-Baselines-Report%201.pdf
+        accessed: "2026-12-03"
+        kind: government
+        quote: "Establish and implement a process to ensure OT assets are not placed on the public internet, unless explicitly required for operation."
+        read: direct
 
   - id: base-scan-own-exposure
     control: Check your own address ranges for exposed OT, including connections set up by third parties
@@ -187,6 +193,12 @@ controls:
         kind: government
         quote: "Adopt mature asset management processes, including mapping data flows and access points."
         read: direct
+      - title: DOE CESER / NARUC - Cybersecurity Baselines for Electric Distribution Systems and DER (February 2024), Baseline 1.A Asset Inventory
+        url: https://www.energy.gov/sites/default/files/2025-01/NARUC_Cybersecurity-Baselines-Report%201.pdf
+        accessed: "2026-12-03"
+        kind: government
+        quote: "Maintain an inventory of critical IT and digital OT assets, using the organization's risk-based criteria for classifying the criticality of assets that are essential to the delivery of energy."
+        read: direct
 
   - id: base-passive-discovery
     control: Discover OT assets passively; schedule any active scanning for a planned outage
@@ -279,6 +291,12 @@ controls:
         accessed: "2026-11-08"
         kind: government
         quote: "OT networks should push data out of the network, rather than external networks pulling data in from OT."
+        read: direct
+      - title: DOE CESER / NARUC - Cybersecurity Baselines for Electric Distribution Systems and DER (February 2024), Baseline 2.F Network Segmentation
+        url: https://www.energy.gov/sites/default/files/2025-01/NARUC_Cybersecurity-Baselines-Report%201.pdf
+        accessed: "2026-12-03"
+        kind: government
+        quote: "Separate IT and OT networks, and OT networks of different trust levels."
         read: direct
 
   - id: base-admin-from-ot-side
@@ -412,6 +430,12 @@ controls:
         kind: government
         quote: "Require multifactor authentication for all remote access to the OT network, including from the IT network and external networks."
         read: direct
+      - title: DOE CESER / NARUC - Cybersecurity Baselines for Electric Distribution Systems and DER (February 2024), Baseline 2.H Phishing-Resistant Multifactor Authentication
+        url: https://www.energy.gov/sites/default/files/2025-01/NARUC_Cybersecurity-Baselines-Report%201.pdf
+        accessed: "2026-12-03"
+        kind: government
+        quote: "Implement MFA for remote access to assets using the strongest available method for that asset and where technically feasible."
+        read: direct
 
   - id: base-least-privilege-remote-access
     control: Grant remote access per asset and per task, time-limited, and disable dormant accounts
@@ -533,6 +557,12 @@ controls:
         accessed: "2026-11-08"
         kind: government
         quote: "Implement MFA where possible. Where MFA is not feasible, use strong, unique passwords."
+        read: direct
+      - title: DOE CESER / NARUC - Cybersecurity Baselines for Electric Distribution Systems and DER (February 2024), Baseline 2.A Changing Default Passwords
+        url: https://www.energy.gov/sites/default/files/2025-01/NARUC_Cybersecurity-Baselines-Report%201.pdf
+        accessed: "2026-12-03"
+        kind: government
+        quote: "Establish and maintain a process to change default passwords before installation."
         read: direct
 
   - id: base-view-only-accounts
@@ -731,6 +761,12 @@ controls:
         kind: government
         quote: "Functions of industrial control systems management protocols that change an asset’s operating mode or modify programs."
         read: direct
+      - title: DOE CESER / NARUC - Cybersecurity Baselines for Electric Distribution Systems and DER (February 2024), Baseline 2.T Log Collection
+        url: https://www.energy.gov/sites/default/files/2025-01/NARUC_Cybersecurity-Baselines-Report%201.pdf
+        accessed: "2026-12-03"
+        kind: government
+        quote: "For OT assets where logs are non-standard or not available, collect network traffic and communications between those assets and other assets where feasible."
+        read: direct
 
   - id: base-remote-access-logs
     control: Keep remote access, modem and firewall logs off the device and review them continually
@@ -903,6 +939,12 @@ controls:
         kind: government
         quote: "Test all updates in a development environment before production deployment"
         read: direct
+      - title: DOE CESER / NARUC - Cybersecurity Baselines for Electric Distribution Systems and DER (February 2024), Baseline 1.E Mitigating Known Vulnerabilities
+        url: https://www.energy.gov/sites/default/files/2025-01/NARUC_Cybersecurity-Baselines-Report%201.pdf
+        accessed: "2026-12-03"
+        kind: government
+        quote: "Establish and implement a vulnerability management plan to address known exploited vulnerabilities, prioritizing critical assets identified in 1.A."
+        read: direct
 
   # --------------------------------------------------------- backup/recovery
   - id: base-offline-logic-backups
@@ -939,6 +981,12 @@ controls:
         accessed: "2026-11-08"
         kind: government
         quote: "Establish an alternate secondary storage location for additional copies of backups to ensure that the same incident that disrupts the primary data cannot modify or destroy the backup"
+        read: direct
+      - title: DOE CESER / NARUC - Cybersecurity Baselines for Electric Distribution Systems and DER (February 2024), Baseline 2.R System Backups
+        url: https://www.energy.gov/sites/default/files/2025-01/NARUC_Cybersecurity-Baselines-Report%201.pdf
+        accessed: "2026-12-03"
+        kind: government
+        quote: "Establish and maintain a documented system restoration plan, including processes to back up critical systems where deemed appropriate by the organization."
         read: direct
 
   - id: base-trustworthy-backups
@@ -1151,6 +1199,12 @@ controls:
         kind: government
         quote: "As a part of preparation, organizations should have a well-defined process for preserving data and evidence related to cyber incidents. This process should include clear guidelines for data collection, storage, and access."
         read: direct
+      - title: DOE CESER / NARUC - Cybersecurity Baselines for Electric Distribution Systems and DER (February 2024), Baseline 2.S Incident Response (IR) Plans
+        url: https://www.energy.gov/sites/default/files/2025-01/NARUC_Cybersecurity-Baselines-Report%201.pdf
+        accessed: "2026-12-03"
+        kind: government
+        quote: "Establish, maintain, and regularly (at least annually) validate IT and OT cybersecurity incident response plans for both common and organizationally specific threat scenarios and TTPs through cybersecurity exercises."
+        read: direct
 
   - id: base-cyber-aware-fault-triage
     control: Train operators and technicians to consider a cyber cause before resetting, rebooting or re-flashing a faulting device
@@ -1182,3 +1236,15 @@ notes: >-
   considered but not read directly (download not fetched); its controls overlap
   base-ot-ir-plan, base-it-ot-dmz, base-monitor-ot-traffic, base-brokered-remote-access
   and base-patch-in-windows-kev-first and add no claim not already sourced here.
+  Round 7 (2026-12-03) retried the SANS PDF: the white-paper landing page returned
+  HTTP 500 and the PDF sits behind a "Login to download" form, so it is still not
+  read. Round 7 did read the DOE CESER / NARUC "Cybersecurity Baselines for Electric
+  Distribution Systems and DER" (February 2024, energy.gov) directly; it is a
+  non-prescriptive baseline set tailored from CISA's CPGs for electric distribution
+  and DER, so its wording maps onto nine controls here (1.A->base-asset-inventory,
+  1.E->base-patch-in-windows-kev-first, 2.A->base-no-default-passwords,
+  2.F->base-it-ot-dmz, 2.H->base-brokered-remote-access, 2.R->base-offline-logic-backups,
+  2.S->base-ot-ir-plan, 2.T->base-monitor-ot-traffic, 2.X->base-ot-off-internet),
+  added as government sources. The baselines state controls, not vendor syntax, and
+  add no control not already present; the quotes were added where a baseline
+  corresponds, not to introduce new controls.

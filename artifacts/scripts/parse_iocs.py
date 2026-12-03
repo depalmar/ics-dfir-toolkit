@@ -17,6 +17,9 @@ Usage (from the repository root):
   python3 -I artifacts/scripts/parse_iocs.py cisa-aa26-097a \
       --stix2 JULY.json --stix1 JULY.xml --page ADVISORY.html \
       --prior-stix2 APRIL.json --prior-stix1 APRIL.xml
+  python3 -I artifacts/scripts/parse_iocs.py cisa-aa23-335a \
+      --stix2 AA23-335A.stix_.json --stix1 AA23-335A.stix__0.xml \
+      --pdf-text ORIGINAL.layout.txt      # pdftotext -layout of the Dec 14, 2023 PDF
   python3 -I artifacts/scripts/parse_iocs.py eset-dynowiper \
       --readme README.adoc --hashes samples.sha1 samples.sha256 samples.md5
   python3 -I artifacts/scripts/parse_iocs.py eset-industroyer \
@@ -123,23 +126,42 @@ def parse_stix2_json(path: str) -> list[dict]:
             "stix_id": o["id"],
             "name": o.get("name"),
             "valid_from": o.get("valid_from"),
+            "indicator_types": list(o.get("indicator_types") or []),
             "indicates": sorted(indicates.get(o["id"], [])),
         })
     return out
 
 
+def _local(el) -> str:
+    return el.tag.rsplit("}", 1)[-1]
+
+
 def parse_stix1_xml(path: str) -> list[dict]:
-    """STIX 1.x package: address values and simple hash values."""
+    """STIX 1.x package: address values and simple hash values, each with the
+    Title, Type and first Sighting timestamp of the Indicator element that
+    encloses it (None when the value sits outside an Indicator)."""
     text = Path(path).read_text(encoding="utf-8")
     if re.search(r"<!DOCTYPE|<!ENTITY", text, re.I):
         fail(f"{path}: refusing XML with DOCTYPE/ENTITY declarations")
     root = ET.fromstring(text)
+    parent = {c: p for p in root.iter() for c in p}
     out = []
     for el in root.iter():
-        tag = el.tag.rsplit("}", 1)[-1]
-        if tag in ("Address_Value", "Simple_Hash_Value") and (el.text or "").strip():
+        if _local(el) in ("Address_Value", "Simple_Hash_Value") and (el.text or "").strip():
             value = el.text.strip()
-            out.append({"value": value, "type": classify(value)})
+            item = {"value": value, "type": classify(value), "title": None, "indicator_type": None,
+                    "sighting": None}
+            anc = parent.get(el)
+            while anc is not None and _local(anc) != "Indicator":
+                anc = parent.get(anc)
+            for child in anc.iter() if anc is not None else []:
+                if _local(child) == "Title" and item["title"] is None:
+                    item["title"] = (child.text or "").strip()
+                elif _local(child) == "Type" and _local(parent[child]) == "Indicator" and item["indicator_type"] is None:
+                    item["indicator_type"] = (child.text or "").strip()
+                elif _local(child) == "Sighting" and item["sighting"] is None:
+                    item["sighting"] = child.get("timestamp")
+            out.append(item)
     return out
 
 
@@ -210,6 +232,62 @@ def parse_html_tables(path: str, header_contains: str) -> list[dict]:
             r["Indicator"] = refang(r["Indicator"])
         found.append({"caption": t["caption"], "rows": rows})
     return found
+
+
+def parse_pdf_layout_table(path: str, start: str, stop: str) -> list[dict]:
+    """`pdftotext -layout` text of a publisher PDF: the table between the line
+    holding `start` (its caption) and the line holding `stop`. Cells are runs
+    of two or more spaces; the first row names the columns. pdftotext wraps a
+    long hash onto the next line in the first column and a long description
+    onto following lines in the last column, so a line with fewer cells than
+    the header continues the previous row: a cell that starts left of that
+    row's second cell is appended to the first column, one that starts at or
+    after its last cell to the last column, anything else fails. Blank lines,
+    form feeds, 'Page N of M', TLP banners and repeated header rows are
+    dropped. Indicator cells are refanged and the row gets a `type`."""
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    starts = [i for i, l in enumerate(lines) if start in l]
+    if len(starts) != 1:
+        fail(f"{path}: table caption {start!r} found {len(starts)} times")
+    head, rows = None, []
+    for line in lines[starts[0] + 1:]:
+        if stop in line:
+            break
+        body = line.replace("\f", "").strip()
+        if not body or re.search(r"Page \d+ of \d+|TLP:", body):
+            continue
+        cells = re.split(r"\s{2,}", body)
+        if head is None or cells == head:
+            head = cells
+            continue
+        starts_at, pos = [], 0
+        for c in cells:
+            pos = line.index(c, pos)
+            starts_at.append(pos)
+            pos += len(c)
+        if len(cells) < len(head):
+            if not rows:
+                fail(f"{path}: continuation line before the first row: {body!r}")
+            for c, at in zip(cells, starts_at):
+                if at < rows[-1]["_cols"][1]:
+                    rows[-1][head[0]] += c
+                elif at >= rows[-1]["_cols"][-1]:
+                    rows[-1][head[-1]] += " " + c
+                else:
+                    fail(f"{path}: cannot place continuation cell {c!r} in {body!r}")
+            continue
+        if len(cells) != len(head):
+            fail(f"{path}: row has {len(cells)} cells, header {len(head)}: {body!r}")
+        row = dict(zip(head, cells))
+        row["_cols"] = starts_at
+        rows.append(row)
+    if head is None or not rows:
+        fail(f"{path}: no table rows after {start!r}")
+    for r in rows:
+        r.pop("_cols")
+        r["Indicator"] = refang(r["Indicator"])
+        r["type"] = classify(r["Indicator"])
+    return rows
 
 
 def parse_eset_adoc(path: str) -> list[dict]:
@@ -299,6 +377,50 @@ def profile_cisa_aa26_097a(a) -> list[dict]:
             "first_seen": month_to_fuzzy(row["Beginning of Actor Association"]),
             "last_seen": month_to_fuzzy(row["End of Actor Association"]),
             "context": ctx,
+        })
+    return out
+
+
+# AA23-335A: role keyed on the PDF's own Fidelity column. Any other word fails the parse.
+AA23_335A_FIDELITY_ROLES = {"Suspected": "suspected"}
+
+
+def profile_cisa_aa23_335a(a) -> list[dict]:
+    """CISA's December 2023 STIX files (JSON is file_url, XML the same values)
+    cross-checked against Table 1 of the Dec 14, 2023 PDF, whose Fidelity and
+    Description columns are the only role the publisher gives. Hashes are
+    lower-cased (norm) so the PDF's mixed case and the STIX upper case agree."""
+    js = parse_stix2_json(a.stix2)
+    xm = parse_stix1_xml(a.stix1)
+    rows = parse_pdf_layout_table(a.pdf_text, "Table 1: CyberAv3nger IOCs", "MITRE ATT&CK TACTICS AND TECHNIQUES")
+    s_json = {norm(i["value"]) for i in js}
+    s_xml = {norm(i["value"]) for i in xm}
+    s_pdf = {norm(r["Indicator"]) for r in rows}
+    if len(js) != len(s_json) or len(rows) != len(s_pdf) or s_json != s_xml or s_json != s_pdf:
+        fail("AA23-335A STIX JSON, STIX XML and the PDF's Table 1 disagree")
+    note(f"aa23-335a: {len(s_json)} values agree across STIX JSON, STIX XML and the PDF's Table 1")
+    by_xml = {norm(i["value"]): i for i in xm}
+    by_pdf = {norm(r["Indicator"]): r for r in rows}
+    out = []
+    for ind in js:   # the bundle's own order
+        key = norm(ind["value"])
+        x, row = by_xml[key], by_pdf[key]
+        if row["Fidelity"] not in AA23_335A_FIDELITY_ROLES:
+            fail(f"unexpected Fidelity {row['Fidelity']!r} for a Table 1 row")
+        seen = (x["sighting"] or "")[:10]
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", seen) or seen != (ind["valid_from"] or "")[:10]:
+            fail(f"XML Sighting {x['sighting']!r} and JSON valid_from {ind['valid_from']!r} disagree")
+        out.append({
+            "type": ind["type"],
+            "value": key,
+            "role": AA23_335A_FIDELITY_ROLES[row["Fidelity"]],
+            "first_seen": seen,
+            "context": (f"AA23-335A Table 1 (CyberAv3nger IOCs; PDF of the original advisory, updated December 14, "
+                        f"2023): '{row['Description']}', Fidelity '{row['Fidelity']}'. STIX: '{x['title']}' "
+                        f"({x['indicator_type']}; JSON indicator_types {', '.join(ind['indicator_types'])}), "
+                        f"Sighting {seen} (JSON valid_from the same). Removed from the advisory on Dec. 18, 2024 "
+                        f"as outdated; CISA: 'These IOCs are from the original joint advisory published Dec. 1, "
+                        f"2023, and are not current.'"),
         })
     return out
 
@@ -426,6 +548,10 @@ def main() -> int:
     c.add_argument("--page", required=True)
     c.add_argument("--prior-stix2")
     c.add_argument("--prior-stix1")
+    c = sub.add_parser("cisa-aa23-335a")
+    c.add_argument("--stix2", required=True)
+    c.add_argument("--stix1", required=True)
+    c.add_argument("--pdf-text", required=True, help="pdftotext -layout output of the original-version PDF")
     for name in ("eset-dynowiper", "eset-industroyer"):
         e = sub.add_parser(name)
         e.add_argument("--readme", required=True)
@@ -439,6 +565,7 @@ def main() -> int:
         yaml.safe_dump(PARSERS[a.format](a.file), sys.stdout, sort_keys=False, allow_unicode=True)
         return 0
     profile = {"cisa-aa26-097a": profile_cisa_aa26_097a,
+               "cisa-aa23-335a": profile_cisa_aa23_335a,
                "eset-dynowiper": profile_eset_dynowiper,
                "eset-industroyer": profile_eset_industroyer}[a.cmd]
     inputs = [v for k, v in vars(a).items() if k not in ("cmd",) and isinstance(v, str)]

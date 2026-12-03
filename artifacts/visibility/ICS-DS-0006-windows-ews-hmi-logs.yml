@@ -98,6 +98,11 @@ events:
       Every new scheduled task with its account and full XML, including the command it runs. Microsoft recommends monitoring all task creation on critical computers; Industroyer2, CaddyWiper (via group policy), the December 2025 Poland GPO and GigaWiper were all launched or persisted this way (ICS-PACK-0005).
     attack: [T1053.005]
     basis: vendor
+  - event: System 7045 (Service Control Manager) - A service was installed in the system (Service Name, Service File Name, Service Type, Service Start Type, Service Account); Security 4697 is the audited counterpart and needs the "Audit Security System Extension" subcategory
+    value: >-
+      Every new Windows service with its binary path, start type and account, in the System log with no audit policy needed; Microsoft's own use of 7045 is to tie a reboot or crash to a recent driver or service install. A service installed on an HMI or EWS outside a change window, or whose binary sits in a temporary or user-writable path, needs an owner (the Stuxnet driver-service rule in 01-engineering-workstations keys on the Sysmon registry events instead; 7045 is the log-native view of the same install). Microsoft recommends Success auditing of the subcategory mainly for 4697.
+    attack: [T1543.003]
+    basis: vendor
   - event: System 7034 (Service Control Manager) - The <service> service terminated unexpectedly; 7036 - The <service> service entered the stopped state
     value: >-
       Which services stopped, and whether they stopped in order (7036) or died (7034). Several HMI, SCADA, historian or licensing services terminating within minutes is the pattern of ICS-aware process killing such as EKANS (ICS-HUNT-0013).
@@ -182,7 +187,7 @@ gaps:
   - An actor using their own copy of engineering software on their own infrastructure (as CISA AA26-097A reports) never touches the plant's EWS, so nothing appears here.
   - Older or vendor-locked HMIs may not support Sysmon or current audit policy; agents may be restricted by the vendor's support terms.
   - A local administrator can clear or stop logging; only forwarded copies are trustworthy after compromise.
-  - Service installation (System 7045) is not yet listed. Audit-log clearing (Security 1102) is covered by 01-engineering-workstations/ews_hmi_security_log_cleared.yml and the log-clearing entry above rather than its own entry here. Scheduled tasks (4698), unexpected service termination (7034), restarts (1074, 41, 6008, 1001) and Sysmon 6, 7, 23, 26 and 28 were added in round 4.
+  - Audit-log clearing (Security 1102) is covered by 01-engineering-workstations/ews_hmi_security_log_cleared.yml and the log-clearing entry above rather than its own entry here. Scheduled tasks (4698), unexpected service termination (7034), restarts (1074, 41, 6008, 1001) and Sysmon 6, 7, 23, 26 and 28 were added in round 4; service installation (System 7045, with its Security 4697 counterpart) in round 7. The 4697 event page itself (event-4697) was not read; its field list is taken from the subcategory page.
 confidence: high
 sources:
   - title: 4688(S) A new process has been created (Microsoft Learn)
@@ -285,6 +290,42 @@ sources:
     quote: >-
       The Windows system event log shows the following error entry if SQL
       Server shuts down unexpectedly:
+    read: direct
+  - title: Troubleshoot unexpected reboots using system event logs (Microsoft Learn), Event ID 7045 in the causes-of-reboot table
+    url: https://learn.microsoft.com/troubleshoot/windows-server/performance/troubleshoot-unexpected-reboots-system-event-logs
+    accessed: "2026-12-03"
+    kind: vendor
+    quote: >-
+      Event IDs 19, 41, 1001, 1074, and 7045 might indicate reboot causes. Some
+      reboots are caused by OS updates, bug checks, and user initiated shutdowns
+      or restarts. Other reboots might be required during software installation
+      or management client processes.
+    read: direct
+  - title: Troubleshoot unexpected reboots using system event logs (Microsoft Learn), Event ID 7045 example
+    url: https://learn.microsoft.com/troubleshoot/windows-server/performance/troubleshoot-unexpected-reboots-system-event-logs
+    accessed: "2026-12-03"
+    kind: vendor
+    quote: >-
+      A service was installed in the system. Service Name: Intel(R) Dynamic
+      Application Loader Host Interface Service
+    read: direct
+  - title: Audit Security System Extension (Microsoft Learn)
+    url: https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-security-system-extension
+    accessed: "2026-12-03"
+    kind: vendor
+    quote: >-
+      A service is installed. An audit log is generated when a service is
+      registered with the Service Control Manager. The audit log contains
+      information about the service name, binary, type, start type, and service
+      account.
+    read: direct
+  - title: Audit Security System Extension (Microsoft Learn), recommendation table
+    url: https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-security-system-extension
+    accessed: "2026-12-03"
+    kind: vendor
+    quote: >-
+      The main reason why we recommend Success auditing for this subcategory is
+      “4697(S): A service was installed in the system.”
     read: direct
   - title: Sysmon v15.22 (Microsoft Sysinternals), Event ID 6
     url: https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon

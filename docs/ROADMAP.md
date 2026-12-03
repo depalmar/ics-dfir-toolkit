@@ -29,24 +29,39 @@ Ordered by value. The knowledge base comes first because every later layer
   ICS-INC-0013 (no actor, malware or indicator named by the advisory).
 - **SLMP authentication:** Mitsubishi's SLMP manual lists a "Remote Password"
   (Lock/Unlock) section that may contradict ICS-PROTO-0020's
-  `authentication: none`; read it and correct the record.
-- **AA23-335A indicators:** not parsed; CISA calls them outdated. Parse only
-  if a saved copy of the publisher file can be obtained without retyping.
+  `authentication: none`; read it and correct the record. Still open after
+  round 7 (2026-12-03): the section (Unlock 1630 / Lock 1631 in search
+  snippets) exists only inside long Mitsubishi PDFs - the SLMP Reference
+  Manual SH-080956ENG (242 pages), the FX5 User's Manual (SLMP) JY997D56001
+  and the MC Protocol Reference Manual SH-080008 - whose relevant pages lie
+  past the 40-page read cap; no Mitsubishi HTML page states it, and the
+  Mitsubishi download hosts are not reachable from the research sandbox.
+  Needs a reader with the PDF in hand (or a lifted page cap) to quote the
+  section; the record keeps `none` with `unverified: true` until then.
+- ~~**AA23-335A indicators**~~ - parsed 2026-12-03 as ICS-IOC-0004 from CISA's
+  own STIX files and the original-version PDF (role `suspected`, the PDF's
+  Fidelity); CISA's withdrawal of them as outdated is quoted in the set.
 - **CISA STIX attribution objects:** AA26-097A's STIX links addresses to
   "HYDROKITTEN" and "CYBER AVENG3RS" while the advisory prose names no group
   (noted on ICS-TA-0019 and ICS-IOC-0001). Revisit if CISA's text changes.
-- **Primary documents not yet read:** CERT Polska's full Poland 2025 report
-  (PDF), Dragos 2026 Year in Review (PDF), Mandiant APT44 report, Dragos
-  CRASHOVERRIDE and TRISIS reports, E-ISAC/SANS Ukraine 2015 report, the
-  NRC-hosted TriStation 1131 manual (public; timed out), SANS Five ICS
-  Critical Controls, DOE CESER guidance.
+- **Primary documents not yet read:** Dragos 2026 Year in Review (PDF), the full
+  Mandiant APT44 report PDF (60+ pp; only its landing page was read, round 7),
+  the NRC-hosted TriStation 1131 manual (public; timed out), and SANS Five ICS
+  Critical Controls (PDF behind a login form; landing page returned HTTP 500 on
+  retry). Read directly in round 7 (2026-12-03,
+  `docs/research/2026-12-03/primary-documents.md`): CERT Polska's full Poland 2025
+  report, the Dragos CRASHOVERRIDE and TRISIS whitepapers, the E-ISAC/SANS Ukraine
+  analysis, the Mandiant APT44 landing page, and DOE CESER's Cybersecurity
+  Baselines for Electric Distribution Systems and DER.
 - **Behind vendor logins:** Rockwell Knowledgebase (security best practices,
   5590 syslog setup), Siemens support entries, Sierra Wireless bulletins.
   Records resting on CISA republications say so.
 - **Open attribution questions:** stage labels for SYLVANITE, AZURITE and
   PYROXENE appear only in trade press; whether OpenPLC ScadaBR and Siemens
   Software Center (KEV 2025) should become watched platforms; who observed
-  CVE-2018-4063 (Sierra Wireless) exploitation.
+  CVE-2018-4063 (Sierra Wireless) exploitation (searched again 2026-12-03:
+  CISA's catalog alert names no observer and no primary report was found; the
+  ledger decision is `no-indicators`).
 - **Protocol operations tables** (which function codes write, download, stop
   or restart) were deferred in round 1; protocol records carry identity only.
 
@@ -58,9 +73,11 @@ Ordered by value. The knowledge base comes first because every later layer
 2. ~~**`check_quotes.py`**~~ - done in round 3, with a monthly `quote-check`
    workflow.
 3. **KEV triage.** `advisory_watch.py` and the weekly `advisory-watch` workflow
-   landed in round 3. Still to do: turn the remaining `deferred` ledger entry
-   (CVE-2018-4063) into a decision, and extend the watch to CISA ICS advisories
-   (ICSA), not only KEV.
+   landed in round 3. The last `deferred` ledger entry (CVE-2018-4063) became
+   a decision in round 7 (2026-12-03), and the 13 CVEs the watch listed as not
+   searched for exploitation dates now have `exploitation.yml` records (three
+   with dated or undated primary reports, ten searched with none). Still to do:
+   extend the watch to CISA ICS advisories (ICSA), not only KEV.
 4. ~~**`MAPPINGS.md`**~~ - generated in round 3 with an ATT&CK gap list.
    Round 4 closed 24 of its 40 gaps (5 hunts, 2 packs, 11 Sigma rules, one
    Suricata file); the 16 left open are explained in
@@ -79,10 +96,13 @@ Ordered by value. The knowledge base comes first because every later layer
   that render in a browser (TIA Portal, AVEVA docs) were verified in round 6
   against saved page copies - 430 quotes once re-collected: 424 as written,
   6 corrected, none gone - with `check_quotes.py --saved DIR` (see
-  `docs/VERIFICATION.md`, round 6). Left `unverified`: the Dragos Year in
-  Review sentence (ICS-MAL-0015, page rewritten) and four Hitachi Energy
-  quotes whose document the publisher withdrew (ICS-0014); both need the
-  current document located. The monthly workflow still cannot reach those
+  `docs/VERIFICATION.md`, round 6). Left `unverified` then: the Dragos Year in
+  Review sentence (ICS-MAL-0015) and four Hitachi Energy quotes whose document
+  the publisher withdrew (ICS-0014). Round 7 (2026-12-03) found the Dragos
+  sentence verbatim on the live page's timeline (verified) and located the
+  Hitachi guideline's current revision (Rev. W, 138 pages): one quote verified
+  within the 40-page read cap, three in Section 6 (pages 97-102) still
+  `unverified`. The monthly workflow still cannot reach those
   hosts; the repeatable path is a saved-copy directory kept outside the
   repository (third-party pages are never committed).
 - **ATT&CK v20 renumbering** (decision pending): T0812 → T1694.001, T0855 →
@@ -109,11 +129,14 @@ Ordered by value. The knowledge base comes first because every later layer
   to structured `cves` fields so the advisory watch sees them; decide whether
   host-role platforms (ICS-0010/0011/0012) belong in the `platforms` lists of
   the protocol records they cite.
-- Windows data source: add System 7045 (service installation) once read from
-  Microsoft documentation.
-4. **Indicator sets.** Parse CISA's STIX bundles (AA26-097A, AA23-335A,
-   AA25-343A) and vendor GitHub IOC files into `artifacts/intel/iocs/` in code,
-   keeping each publisher's role per value.
+- ~~Windows data source: add System 7045 (service installation) once read from
+  Microsoft documentation.~~ - added in round 7 (2026-12-03) from Microsoft
+  Learn, with the Security 4697 counterpart and its audit subcategory.
+4. **Indicator sets.** Parse CISA's STIX bundles and vendor GitHub IOC files
+   into `artifacts/intel/iocs/` in code, keeping each publisher's role per
+   value. Done: AA26-097A (ICS-IOC-0001), AA23-335A (ICS-IOC-0004), ESET
+   DynoWiper and Industroyer (ICS-IOC-0002/0003). AA25-343A publishes no
+   indicators (page and PDF checked 2026-12-03); revisit if CISA adds a file.
 
 ## Phase 2 - detections
 

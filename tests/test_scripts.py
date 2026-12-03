@@ -70,6 +70,19 @@ def test_check_matches_reports_missing_and_rendered():
     assert "can become `read: direct`" in text
 
 
+def test_a_script_drawn_page_needs_a_rendered_check_while_its_host_stays_checkable():
+    page = b"<html><body><p>Only the shell of the page.</p></body></html>"
+    sources = [
+        {"file": "f", "record": "yir", "url": "https://www.dragos.com/ot-cybersecurity-year-in-review",
+         "quote": "PathWiper linked to ELECTRUM appeared in the wild.", "read": "direct"},
+        {"file": "f", "record": "blog", "url": "https://www.dragos.com/blog/some-post", "quote": "not on this page", "read": "direct"},
+    ]
+    res = {r["record"]: r for r in cq.check(sources, lambda u: page)}
+    assert res["yir"]["status"] == "rendered"     # listed page: the text may only exist once a browser runs it
+    assert res["blog"]["status"] == "missing"     # same host, plain page: a miss is a miss
+    assert cq.rendered_only("https://www.dragos.com/ot-cybersecurity-year-in-review/")  # trailing slash is the same page
+
+
 def test_report_groups_quotes_by_page_and_caps_each_page():
     rows = [{"file": "f", "record": f"r{i}", "url": "https://example.org/a", "quote": "q", "read": "direct",
              "status": "missing", "closest": 0.1} for i in range(12)]
@@ -187,3 +200,127 @@ def test_mappings_file_is_current():
 def test_mappings_classifies_matrices_and_links_subtechniques():
     assert mp.matrix("T0836") == "ICS" and mp.matrix("T1059.004") == "Enterprise"
     assert "techniques/T1059/004/" in mp.link("T1059.004")
+
+
+# ---- parse_iocs
+
+pi = load("parse_iocs")
+
+_HEAD = " " * 31 + "Indicator".ljust(32) + "Type".ljust(14) + "Fidelity".ljust(16) + "Description"
+
+
+def _row(ind: str, typ: str, fid: str, desc: str) -> str:
+    return " " * 8 + ind.ljust(51) + typ.ljust(16) + fid.ljust(14) + desc
+
+
+def _pdf_text(ip: str = "192.0.2[.]10", fidelity: str = "Suspected") -> str:
+    """pdftotext -layout shape: a hash wrapped into the first column, a description wrapped into the last,
+    a page break with banners and a repeated header in the middle of a row's description."""
+    return "\n".join([
+        "       INDICATORS OF COMPROMISE",
+        " " * 46 + "Table 1: CyberAv3nger IOCs",   # the caption the profile looks for
+        "",
+        _HEAD,
+        "",
+        _row("DA39A3EE5E6B4B0D3255BFEF95601890AFD", "SHA1", fidelity, "SHA1 hash"),
+        " " * 8 + "80709" + " " * 76 + "associated with",
+        " " * 89 + "Example",
+        "",
+        "Page 3 of 8 | Product ID: AA23-335A",
+        " " * 100 + "TLP:CLEAR",
+        "\fTLP:CLEAR" + " " * 80 + "CISA | FBI",
+        "",
+        _HEAD,
+        " " * 89 + "Tool",
+        "",
+        _row(ip, "IP address", fidelity, "IP address"),
+        " " * 89 + "associated with",
+        " " * 89 + "Example Tool",
+        "",
+        "       MITRE ATT&CK TACTICS AND TECHNIQUES",
+        "       See Table 2.",
+    ]) + "\n"
+
+
+_STIX2 = {"type": "bundle", "id": "bundle--00000000-0000-4000-8000-000000000000", "objects": [
+    {"type": "indicator", "id": "indicator--00000000-0000-4000-8000-000000000001", "name": "File Indicator",
+     "pattern": "[file:hashes.'SHA-1' = 'DA39A3EE5E6B4B0D3255BFEF95601890AFD80709']",
+     "valid_from": "2023-09-13T00:00:00Z", "indicator_types": ["malicious-activity"]},
+    {"type": "indicator", "id": "indicator--00000000-0000-4000-8000-000000000002", "name": "IPv4 Indicator",
+     "pattern": "[ipv4-addr:value = '192.0.2.10']", "valid_from": "2018-05-14T00:00:00Z",
+     "indicator_types": ["malicious-activity"]},
+    {"type": "report", "id": "report--00000000-0000-4000-8000-000000000003", "name": "Example report"},
+]}
+
+_STIX1 = """<?xml version="1.0" encoding="utf-8"?>
+<stix:STIX_Package xmlns:stix="http://stix.mitre.org/stix-1" xmlns:indicator="http://stix.mitre.org/Indicator-2"
+  xmlns:cybox="http://cybox.mitre.org/cybox-2" xmlns:cyboxCommon="http://cybox.mitre.org/common-2"
+  xmlns:FileObj="http://cybox.mitre.org/objects#FileObject-2" xmlns:AddressObj="http://cybox.mitre.org/objects#AddressObject-2">
+  <stix:STIX_Header><stix:Title>Example package</stix:Title></stix:STIX_Header>
+  <stix:Indicators>
+    <stix:Indicator id="a">
+      <indicator:Title>Malicious File Indicator</indicator:Title>
+      <indicator:Type>File Hash Watchlist</indicator:Type>
+      <indicator:Observable><cybox:Object><cybox:Properties><FileObj:Hashes><cyboxCommon:Hash>
+        <cyboxCommon:Type>SHA1</cyboxCommon:Type>
+        <cyboxCommon:Simple_Hash_Value>DA39A3EE5E6B4B0D3255BFEF95601890AFD80709</cyboxCommon:Simple_Hash_Value>
+      </cyboxCommon:Hash></FileObj:Hashes></cybox:Properties></cybox:Object></indicator:Observable>
+      <indicator:Sightings><indicator:Sighting timestamp="2023-09-13T00:00:00"/></indicator:Sightings>
+    </stix:Indicator>
+    <stix:Indicator id="b">
+      <indicator:Title>Malicious IPv4 Indicator</indicator:Title>
+      <indicator:Type>IP Watchlist</indicator:Type>
+      <indicator:Observable><cybox:Object><cybox:Properties category="ipv4-addr">
+        <AddressObj:Address_Value>192.0.2.10</AddressObj:Address_Value>
+      </cybox:Properties></cybox:Object></indicator:Observable>
+      <indicator:Sightings><indicator:Sighting timestamp="2018-05-14T00:00:00"/></indicator:Sightings>
+    </stix:Indicator>
+  </stix:Indicators>
+</stix:STIX_Package>
+"""
+
+
+def _aa23_335a_inputs(tmp_path: Path, **pdf_kwargs):
+    import json
+    import types
+    (tmp_path / "b.json").write_text(json.dumps(_STIX2))
+    (tmp_path / "b.xml").write_text(_STIX1)
+    (tmp_path / "p.txt").write_text(_pdf_text(**pdf_kwargs))
+    return types.SimpleNamespace(stix2=str(tmp_path / "b.json"), stix1=str(tmp_path / "b.xml"),
+                                 pdf_text=str(tmp_path / "p.txt"))
+
+
+def test_pdf_layout_table_joins_wrapped_cells_and_drops_page_furniture(tmp_path):
+    (tmp_path / "p.txt").write_text(_pdf_text())
+    rows = pi.parse_pdf_layout_table(str(tmp_path / "p.txt"), "Table 1: CyberAv3nger IOCs", "MITRE ATT&CK TACTICS")
+    assert [r["Indicator"] for r in rows] == ["DA39A3EE5E6B4B0D3255BFEF95601890AFD80709", "192.0.2.10"]
+    assert [r["type"] for r in rows] == ["sha1", "ipv4"]
+    assert [r["Description"] for r in rows] == ["SHA1 hash associated with Example Tool",
+                                                "IP address associated with Example Tool"]
+    assert {r["Type"] for r in rows} == {"SHA1", "IP address"} and {r["Fidelity"] for r in rows} == {"Suspected"}
+
+
+def test_stix1_xml_keeps_value_and_type_and_adds_the_enclosing_indicator(tmp_path):
+    (tmp_path / "b.xml").write_text(_STIX1)
+    out = pi.parse_stix1_xml(str(tmp_path / "b.xml"))
+    assert [(o["value"], o["type"]) for o in out] == [("DA39A3EE5E6B4B0D3255BFEF95601890AFD80709", "sha1"),
+                                                      ("192.0.2.10", "ipv4")]
+    assert out[0]["title"] == "Malicious File Indicator" and out[0]["indicator_type"] == "File Hash Watchlist"
+    assert out[1]["sighting"] == "2018-05-14T00:00:00"   # the hash Type element is not mistaken for the indicator's
+
+
+def test_aa23_335a_profile_cross_checks_three_files_and_keys_role_on_fidelity(tmp_path):
+    out = pi.profile_cisa_aa23_335a(_aa23_335a_inputs(tmp_path))
+    assert [(o["type"], o["value"], o["role"], o["first_seen"]) for o in out] == [
+        ("sha1", "da39a3ee5e6b4b0d3255bfef95601890afd80709", "suspected", "2023-09-13"),   # bundle order, lower-cased
+        ("ipv4", "192.0.2.10", "suspected", "2018-05-14")]
+    assert "'IP address associated with Example Tool', Fidelity 'Suspected'" in out[1]["context"]
+    assert "'Malicious IPv4 Indicator' (IP Watchlist" in out[1]["context"]
+
+
+def test_aa23_335a_profile_refuses_a_pdf_that_disagrees_or_an_unknown_fidelity(tmp_path):
+    import pytest
+    with pytest.raises(SystemExit, match="disagree"):
+        pi.profile_cisa_aa23_335a(_aa23_335a_inputs(tmp_path, ip="192.0.2[.]11"))
+    with pytest.raises(SystemExit, match="Fidelity"):
+        pi.profile_cisa_aa23_335a(_aa23_335a_inputs(tmp_path, fidelity="Confirmed"))

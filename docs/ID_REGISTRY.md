@@ -158,9 +158,11 @@ Next free: ICS-INC-0014.
 | ICS-IOC-0001 | AA26-097A PLC exploitation, STIX (April and July 2026) | CISA and partners |
 | ICS-IOC-0002 | DynoWiper, Poland December 2025 | ESET (BSD 2-Clause) |
 | ICS-IOC-0003 | Industroyer, 2016 | ESET (BSD 2-Clause) |
+| ICS-IOC-0004 | AA23-335A CyberAv3ngers, STIX (December 2023; withdrawn by CISA as outdated, Dec. 18, 2024) | CISA and partners |
 
-Next free: ICS-IOC-0004. AA23-335A indicators are not parsed (CISA calls them
-outdated, and no saved copy of the file was obtained); AA25-343A publishes none.
+Next free: ICS-IOC-0005. AA25-343A publishes no indicators: its page (last revised
+December 18, 2025) links only the advisory PDF, and neither holds a STIX file, an
+indicator section or an address (checked 2026-12-03).
 
 ## Visibility data sources (`ICS-DS-NNNN`)
 

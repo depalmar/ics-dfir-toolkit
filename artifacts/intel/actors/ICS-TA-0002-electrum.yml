@@ -6,12 +6,17 @@ aliases:
       Dragos ('ELECTRUM shares technical overlaps with Sandworm', 2026; the threat
       page says 'Dragos associates ELECTRUM with the SANDWORM Advanced Persistent
       Threat (APT)' and 'Assessed links with SANDWORM APT, now appears
-      independent'). Its own record, ICS-TA-0001 in this toolkit.
+      independent'; the 2017 CRASHOVERRIDE whitepaper 'assesses with high
+      confidence through confidential sources that ELECTRUM has direct ties to
+      the Sandworm team'). Its own record, ICS-TA-0001 in this toolkit.
     equated: false
 reported_by: [Dragos]
 link_confidence: medium
 stated_confidence: >-
-  Dragos gives no confidence language for the cluster. It states: 'ELECTRUM is the
+  Dragos gives no confidence language for the cluster itself; for its link to
+  Sandworm the 2017 CRASHOVERRIDE whitepaper 'assesses with high confidence
+  through confidential sources that ELECTRUM has direct ties to the Sandworm
+  team'. It states: 'ELECTRUM is the
   activity group responsible for the 2016 power outage event caused by the ICS
   malware CRASHOVERRIDE' and (2026 Year in Review) 'In December 2025, ELECTRUM
   targeted combined heat and power (CHP) facilities and renewable energy
@@ -50,6 +55,12 @@ regions: [Ukraine, Europe, Poland]
 first_seen: "2016 (Dragos: 'Since 2016')"
 last_seen: "2025-12 (Dragos: Poland CHP and renewable energy management systems)"
 references:
+  - title: Dragos - CRASHOVERRIDE, Analysis of the Threat to Electric Grid Operations (whitepaper, 2017; hub.dragos.com copy)
+    url: https://hub.dragos.com/hubfs/116-Whitepapers/CrashOverride-whitepaper.pdf
+    accessed: "2026-12-03"
+    kind: vendor
+    quote: "Dragos, Inc. tracks the adversary group behind CRASHOVERRIDE as ELECTRUM and assesses with high confidence through confidential sources that ELECTRUM has direct ties to the Sandworm team."
+    read: direct
   - title: Dragos - ELECTRUM threat group
     url: https://www.dragos.com/threat/electrum
     accessed: "2026-11-08"

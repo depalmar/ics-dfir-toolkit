@@ -9,6 +9,9 @@
 # Checked 2026-11-08 against KEV catalog version 2026.11.06 (1,769 entries), read through the
 # Firecrawl cisa-gov kev_search provider per vendor and cross-checked by scanning the cisagov/kev-data
 # JSON copy for the vendors and products below.
+# Re-checked 2026-12-03 against catalog version 2026.11.30 (1,810 entries), read from the cisagov/kev-data copy
+# below; CISA's own feed has moved to /sites/default/files/feeds/known_exploited_vulnerabilities.json (the
+# old /sites/default/feeds/ path returns the CISA 404 page).
 
 kev_url: https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json
 
@@ -40,9 +43,10 @@ platforms:
 # sha256 of each publisher file as last parsed (artifacts/scripts/parse_iocs.py);
 # a change means re-parse and re-validate the indicator set.
 upstream:
-  ICS-IOC-0001: 46561b15550182c692c55c48565fd6758e9664665ecc6e0f402df713eb46dd6a
+  ICS-IOC-0001: 079eb0f5eaeb15988f3bedf4c7f57b5f8bacfcef046cd9756b4df13ad3fc7c7b
   ICS-IOC-0002: 766ef2c3d41f4d2929193d6d227e399d946677450419a4746214f111bf677ccd
   ICS-IOC-0003: 80ba4f866000572051366527aecd928a921bf5efd3ef2049fa2dd5db910c5069
+  ICS-IOC-0004: 89bffd92cd0feb379a4a9400110729d8a7812206cb71f98e2ad9297730fcf432
 
 triaged:
   - cve: CVE-2023-6448
@@ -78,9 +82,17 @@ triaged:
     kev_vendor: Sierra Wireless
     kev_product: AirLink ALEOS
     kev_date_added: '2025-12-12'
-    decision: deferred
-    date: '2026-11-08'
+    decision: no-indicators
+    date: '2026-12-03'
     basis: >-
-      Not yet read against primary sources. No exploitation report was found in this pass (the Hacker News
-      article did not render; a Field Effect post was seen only as a search snippet); ICSA-19-122-03 and
-      Sierra Wireless SWI-PSA-2019-003 were not read. KEV marks the product possibly end-of-life.
+      KEV (catalog 2026.11.30) describes an authenticated file upload to the web server and says "The impacted
+      product could be end-of-life (EoL) and/or end-of-service (EoS)"; its notes point to ICSA-19-122-03,
+      Sierra Wireless SWI-PSA-2019-003 and the ES450 end-of-life page. ICSA-19-122-03 (Update B, April 23, 2020;
+      read 2026-12-03) is a vulnerability advisory - "Exploitable remotely/low skill level to exploit/public
+      exploits are available" - that points to Snort rules 48600, 48635, 48614-48621 and 48747 and reports no
+      exploitation. The SWI-PSA-2019-003 page lists only the affected products and fixed ALEOS versions; its
+      bulletin PDF sits behind a Sierra Wireless sign-in and was not read. CISA's December 12, 2025 alert adds
+      the CVE "based on evidence of active exploitation" and names no observer; everything else found is press
+      and aggregators repeating the KEV addition. No primary source publishes indicators or an exploitation
+      date, so there is no indicator set to build; artifacts/intel/exploitation.yml records the search, and
+      the remote-access-gateways hardening record already lists the CVE in a firmware control's blunts.
